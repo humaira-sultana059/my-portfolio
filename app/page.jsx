@@ -6,10 +6,12 @@ import Projects from "@/components/projects"
 import Contact from "@/components/contact"
 import Navigation from "@/components/navigation"
 import AnimatedBackground from "@/components/AnimatedBackground"
+import SmoothScroll from "@/components/SmoothScroll"
 
 export default function Home() {
   return (
     <main className="min-h-screen">
+      <SmoothScroll />
       <Navigation />
       <Hero />
       {/* ✅ Animated Background Layer */}

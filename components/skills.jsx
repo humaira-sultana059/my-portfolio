@@ -1,415 +1,185 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { Layers, Bot, ServerCog, Paintbrush2, Rocket } from "lucide-react"
 
-export default function GalaxySkills() {
-  const containerRef = useRef(null)
+const techStack = [
+  { name: "JavaScript", img: "/javascript.png", color: "#f7df1e", category: "Language" },
+  { name: "TypeScript", img: "/typescript.png", color: "#3178c6", category: "Language" },
+  { name: "React JS", img: "/react.png", color: "#61dafb", category: "Frontend" },
+  { name: "Next JS", img: "/nextjs.png", color: "#ffffff", category: "Frontend" },
+  { name: "React Native", img: "/react.png", color: "#61dafb", category: "Mobile" },
+  { name: "Tailwind CSS", img: "/tailwind.png", color: "#06b6d4", category: "Styling" },
+  { name: "Node JS", img: "/nodejs.png", color: "#68a063", category: "Backend" },
+  { name: "MongoDB", img: "/mongodb.png", color: "#47a248", category: "Database" },
+  { name: "AWS", img: "/aws.png", color: "#ff9900", category: "Cloud" },
+  { name: "Docker", img: "/docker.png", color: "#2496ed", category: "DevOps" },
+  { name: "Firebase", img: "/firebase.png", color: "#ffca28", category: "Backend" },
+  { name: "GitHub", img: "/git.png", color: "#ffffff", category: "DevOps" },
+]
+
+const expertise = [
+  {
+    title: "Full Stack Architecture",
+    icon: Layers,
+    color: "#00d4ff",
+    desc: "Designing and developing scalable web and mobile applications with strong focus on performance, maintainability, and security.",
+  },
+  {
+    title: "AI & Automation",
+    icon: Bot,
+    color: "#7c3aed",
+    desc: "Building AI-powered products using OpenAI APIs, intelligent chatbots, workflow automation, and data-driven user experiences.",
+  },
+  {
+    title: "System Architecture & APIs",
+    icon: ServerCog,
+    color: "#06b6d4",
+    desc: "Creating robust backend systems, REST APIs, authentication flows, payment gateways, and real-time communication solutions.",
+  },
+  {
+    title: "Product & UI/UX Design",
+    icon: Paintbrush2,
+    color: "#8b5cf6",
+    desc: "Transforming business ideas into intuitive digital products through modern UI/UX design, prototyping, and AI-assisted creative workflows.",
+  },
+  {
+    title: "Deployment & DevOps",
+    icon: Rocket,
+    color: "#22d3ee",
+    desc: "Delivering production-ready apps through Git workflows, cloud infrastructure, CI/CD pipelines, and agile collaboration.",
+  },
+]
+
+// SVG icons for techs without images
+const TechIcon = ({ name, color }) => {
+  const initials = name.split(" ").map((w) => w[0]).join("").slice(0, 2)
+  return (
+    <div
+      className="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-bold"
+      style={{ background: `${color}20`, color, border: `1px solid ${color}40` }}
+    >
+      {initials}
+    </div>
+  )
+}
+
+export default function Skills() {
+  const sectionRef = useRef(null)
   const [isVisible, setIsVisible] = useState(false)
-  const [activeOrbit, setActiveOrbit] = useState(-1)
-  const [skillPositions, setSkillPositions] = useState({})
   const [hoveredSkill, setHoveredSkill] = useState(null)
-  const [isMobile, setIsMobile] = useState(false)
-
-  const skillOrbits = [
-    {
-      radius: "90px",
-      delay: 0,
-      skills: ["HTML5", "CSS3", "JavaScript", "TypeScript"],
-      color: "#00d9ff",
-      label: "Fundamentals",
-      icon: "⚡",
-    },
-    {
-      radius: "180px",
-      delay: 600,
-      skills: ["React.js", "Next.js", "React Native", "Tailwind CSS"],
-      color: "#00ff88",
-      label: "Frontend",
-      icon: "🎨",
-    },
-    {
-      radius: "270px",
-      delay: 1200,
-      skills: ["Node.js", "Express.js", "MongoDB", "Firebase"],
-      color: "#ff00ff",
-      label: "Backend",
-      icon: "⚙️",
-    },
-    {
-      radius: "360px",
-      delay: 1800,
-      skills: ["GitHub", "Vercel", "Docker"],
-      color: "#ffaa00",
-      label: "DevOps",
-      icon: "🚀",
-    },
-  ]
 
   useEffect(() => {
-    // Check if mobile on mount and resize
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768)
-    }
-
-    checkMobile()
-    window.addEventListener("resize", checkMobile)
-
     const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setIsVisible(true)
-            const positions = {}
-            skillOrbits.forEach((orbit, orbitIndex) => {
-              positions[orbitIndex] = calculateOptimizedPositions(orbitIndex, orbit.skills.length, orbit.radius)
-            })
-            setSkillPositions(positions)
-
-            skillOrbits.forEach((_, index) => {
-              setTimeout(() => {
-                setActiveOrbit(index)
-              }, index * 500)
-            })
-          } else {
-            setIsVisible(false)
-            setActiveOrbit(-1)
-          }
-        })
-      },
-      {
-        threshold: 0.3,
-        rootMargin: "-50px 0px",
-      }
+      ([entry]) => { if (entry.isIntersecting) setIsVisible(true) },
+      { threshold: 0.1 }
     )
-
-    if (containerRef.current) {
-      observer.observe(containerRef.current)
-    }
-
-    return () => {
-      if (containerRef.current) {
-        observer.unobserve(containerRef.current)
-      }
-      window.removeEventListener("resize", checkMobile)
-    }
+    if (sectionRef.current) observer.observe(sectionRef.current)
+    return () => observer.disconnect()
   }, [])
 
-  const calculateOptimizedPositions = (orbitIndex, totalSkills, radius) => {
-    const positions = []
-    const screenWidth = typeof window !== "undefined" ? window.innerWidth : 1200
-
-    // Enhanced responsive values
-    let xStretch, yStretch, spacingFactor, adjustedRadius
-
-    // 📱 Mobile - More compact layout
-    if (screenWidth < 640) {
-      xStretch = 0.7
-      yStretch = 0.6
-      spacingFactor = 0.8
-      adjustedRadius = Number.parseInt(radius) * 0.6 // Reduce radius for mobile
-    }
-    // 📱 Small Tablet
-    else if (screenWidth < 768) {
-      xStretch = 1.0
-      yStretch = 0.7
-      spacingFactor = 1.0
-      adjustedRadius = Number.parseInt(radius) * 0.7
-    }
-    // 💻 Medium / Tablet
-    else if (screenWidth < 1024) {
-      xStretch = 1.2
-      yStretch = 0.8
-      spacingFactor = 1.1
-      adjustedRadius = Number.parseInt(radius) * 0.85
-    }
-    // 🖥️ Large Desktop
-    else {
-      xStretch = 1.7
-      yStretch = 0.5
-      spacingFactor = 1.3
-      adjustedRadius = Number.parseInt(radius)
-    }
-
-    const baseAngleStep = (2 * Math.PI) / (totalSkills * spacingFactor)
-    const orbitOffset = orbitIndex * (Math.PI / skillOrbits.length)
-
-    for (let i = 0; i < totalSkills; i++) {
-      const angle = orbitOffset + i * baseAngleStep
-
-      const x = Math.cos(angle) * adjustedRadius * xStretch
-      const y = Math.sin(angle) * adjustedRadius * yStretch
-
-      positions.push({
-        x,
-        y,
-        variation: {
-          x: (Math.random() - 0.5) * (screenWidth < 640 ? 5 : 10), // Less variation on mobile
-          y: (Math.random() - 0.5) * (screenWidth < 640 ? 5 : 10),
-        },
-      })
-    }
-
-    return positions
-  }
-
   return (
-    <section id="skills" className="min-h-[120vh] md:min-h-[145vh] pt-5  bg-zinc-950 overflow-hidden">
-      {/* Header Section */}
-      <div className="text-center px-4">
-        <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4">
-          <span className="bg-gradient-to-r from-cyan-400 via-purple-400 to-orange-400 bg-clip-text text-transparent">
-            Skills Galaxy
-          </span>
-        </h2>
-      </div>
+    <section id="skills" ref={sectionRef} className="py-24 px-4 sm:px-6 lg:px-8 bg-[#060b14] bg-grid relative overflow-hidden">
+      {/* Ambient */}
+      <div className="absolute top-1/3 left-1/4 w-80 h-80 bg-cyan-500/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-1/3 right-1/4 w-72 h-72 bg-violet-600/5 rounded-full blur-3xl pointer-events-none" />
 
-      <div
-        ref={containerRef}
-        className="relative lg:-mt-20 max-lg:mt-3 min-h-[110vh] sm:min-h-[120vh] md:min-h-[140vh] pb-10 md:pb-20 px-3 sm:px-4 lg:px-8 overflow-hidden flex items-center justify-center"
-      >
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 md:w-96 md:h-96 bg-cyan-500/20 rounded-full blur-3xl animate-pulse"></div>
-          <div
-            className="absolute top-1/3 right-1/4 w-56 h-56 md:w-80 md:h-80 bg-purple-500/15 rounded-full blur-3xl animate-pulse"
-            style={{ animationDelay: "1s" }}
-          ></div>
-          <div
-            className="absolute bottom-1/4 left-1/3 w-48 h-48 md:w-72 md:h-72 bg-orange-500/15 rounded-full blur-3xl animate-pulse"
-            style={{ animationDelay: "2s" }}
-          ></div>
+      <div className="container mx-auto max-w-6xl relative z-10">
+        {/* Header */}
+        <div className="text-center mb-16">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/5 text-cyan-400 text-sm font-medium mb-4">
+            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+            Technical Expertise
+          </div>
+          <h2 className="text-4xl sm:text-5xl font-bold text-white mb-4">
+            My <span className="text-gradient-cyan">Tech Stack</span>
+          </h2>
+          <p className="text-gray-400 max-w-xl mx-auto">
+            Battle-tested technologies I use to build scalable, performant, and production-ready applications.
+          </p>
         </div>
 
-        <div className="container mx-auto max-w-7xl relative z-20">
-          {/* Main Galaxy Container */}
-          <div className="relative flex items-center justify-center">
-            <div className="absolute z-30 flex items-center justify-center">
-              <div className="relative">
-                {/* Multi-layer glow effect */}
-                <div className="absolute inset-0 rounded-full bg-cyan-400/40 animate-pulse blur-xl"></div>
-                <div
-                  className="absolute inset-0 rounded-full bg-purple-500/30 animate-ping"
-                  style={{ animationDuration: "2s" }}
-                ></div>
-
-                {/* Main Core - Responsive */}
-                <div className="relative w-8 h-8 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-full bg-gradient-to-br from-cyan-400 via-purple-500 to-orange-400 flex items-center justify-center shadow-2xl border-2  border-white/20 backdrop-blur-sm">
-                  <div className="absolute inset-0 md:inset-1 rounded-full bg-gradient-to-br from-slate-900 to-slate-950 flex items-center justify-center">
-                    <div className="text-center">
-                      <div className="text-lg max-sm:hidden md:text-2xl md:mb-1">✨</div>
-                      <span className="text-white font-bold text-[9px] sm:text-sm">Skills</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {skillOrbits.map((orbit, orbitIndex) => {
-              const positions = skillPositions[orbitIndex] || []
-
-              return (
-                <div key={orbitIndex}>
-                  {/* Orbit Ring - Responsive */}
-                  <div
-                    className={`absolute rounded-full border transition-all duration-1000 ${
-                      isVisible && activeOrbit >= orbitIndex ? "opacity-100 scale-100" : "opacity-0 scale-95"
-                    }`}
-                    style={{
-                      width: `calc(${orbit.radius} * ${isMobile ? "0.5" : "1.5"})`,
-                      height: `calc(${orbit.radius} * ${isMobile ? "0.5" : "1.5"})`,
-                      borderColor: orbit.color,
-                      borderWidth: "2px",
-                      opacity: isVisible && activeOrbit >= orbitIndex ? 0.4 : 0,
-                      transitionDelay: `${orbitIndex * 200}ms`,
-                      boxShadow: `0 0 20px ${orbit.color}40`,
-                    }}
-                  ></div>
-
-                  {/* Skills - Responsive */}
-                  {orbit.skills.map((skill, skillIndex) => {
-                    const position = positions[skillIndex]
-                    const isActive = isVisible && activeOrbit >= orbitIndex
-                    const isHovered = hoveredSkill === `${orbitIndex}-${skillIndex}`
-
-                    if (!position) return null
-
-                    return (
-                      <div
-                        key={skillIndex}
-                        className={`absolute rounded-xl flex flex-col items-center justify-center text-white font-bold text-center transition-all duration-500 cursor-pointer group ${
-                          isActive ? "scale-100 opacity-100" : "scale-0 opacity-0"
-                        }`}
-                        style={{
-                          width: isMobile ? "36px" : "68px",
-                          height: isMobile ? "36px" : "68px",
-                          fontSize: isMobile ? "7px" : "12px",
-                          padding: isMobile ? "3px" : "8px",
-                          left: `calc(50% + ${position.x + (position.variation?.x || 0)}px)`,
-                          top: `calc(50% + ${position.y + (position.variation?.y || 0)}px)`,
-                          transform: `translate(-50%, -50%) ${isHovered ? "scale(1.15)" : "scale(1)"}`,
-                          transitionDelay: isActive ? `${orbitIndex * 200 + skillIndex * 80}ms` : "0ms",
-                          background: `linear-gradient(135deg, ${orbit.color}80, ${orbit.color}40)`,
-                          backdropFilter: "blur(16px) saturate(200%)",
-                          WebkitBackdropFilter: "blur(16px) saturate(200%)",
-                          boxShadow: isActive
-                            ? `0 8px 32px ${orbit.color}60, 0 0 20px ${orbit.color}40, inset 0 1px 0 ${orbit.color}80`
-                            : "none",
-                          border: `1px solid ${orbit.color}60`,
-                        }}
-                        onMouseEnter={() => setHoveredSkill(`${orbitIndex}-${skillIndex}`)}
-                        onMouseLeave={() => setHoveredSkill(null)}
-                      >
-                        <span className="drop-shadow-lg font-semibold leading-tight">{skill}</span>
-                      </div>
-                    )
-                  })}
-                </div>
-              )
-            })}
-
-            <svg
-              className="absolute inset-0 w-full h-full pointer-events-none"
-              style={{ filter: "drop-shadow(0 0 10px rgba(0,0,0,0.5))" }}
+        {/* Tech grid */}
+        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3 sm:gap-4 mb-20">
+          {techStack.map((tech, i) => (
+            <div
+              key={tech.name}
+              className="card-glow rounded-2xl p-3 sm:p-4 flex flex-col items-center gap-2 cursor-pointer group"
+              style={{
+                opacity: isVisible ? 1 : 0,
+                transform: isVisible ? "translateY(0)" : "translateY(20px)",
+                transition: `all 0.5s ease ${i * 60}ms`,
+              }}
+              onMouseEnter={() => setHoveredSkill(tech.name)}
+              onMouseLeave={() => setHoveredSkill(null)}
             >
-              <defs>
-                <linearGradient id="lineGradient1" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#00d9ff" stopOpacity="0.6" />
-                  <stop offset="100%" stopColor="#00d9ff" stopOpacity="0.1" />
-                </linearGradient>
-                <linearGradient id="lineGradient2" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#00ff88" stopOpacity="0.6" />
-                  <stop offset="100%" stopColor="#00ff88" stopOpacity="0.1" />
-                </linearGradient>
-                <linearGradient id="lineGradient3" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#ff00ff" stopOpacity="0.6" />
-                  <stop offset="100%" stopColor="#ff00ff" stopOpacity="0.1" />
-                </linearGradient>
-                <linearGradient id="lineGradient4" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#ffaa00" stopOpacity="0.6" />
-                  <stop offset="100%" stopColor="#ffaa00" stopOpacity="0.1" />
-                </linearGradient>
-              </defs>
-              {skillOrbits.map((orbit, orbitIndex) => {
-                const positions = skillPositions[orbitIndex] || []
-                const gradientId = `lineGradient${orbitIndex + 1}`
-
-                return (
-                  <g key={orbitIndex}>
-                    {orbit.skills.map((_, skillIndex) => {
-                      if (isVisible && activeOrbit >= orbitIndex && positions[skillIndex]) {
-                        const position = positions[skillIndex]
-                        return (
-                          <line
-                            key={skillIndex}
-                            x1="50%"
-                            y1="50%"
-                            x2={`calc(50% + ${position.x + (position.variation?.x || 0)}px)`}
-                            y2={`calc(50% + ${position.y + (position.variation?.y || 0)}px)`}
-                            stroke={`url(#${gradientId})`}
-                            strokeWidth={isMobile ? "1.5" : "2"}
-                            className="animate-draw-line"
-                            style={{
-                              animationDelay: `${orbitIndex * 200 + skillIndex * 50}ms`,
-                            }}
-                          />
-                        )
-                      }
-                      return null
-                    })}
-                  </g>
-                )
-              })}
-            </svg>
-          </div>
-
-          {/* Stars Background - Reduced for mobile */}
-          <div className="absolute top-0 left-0 w-full h-full overflow-visible pointer-events-none">
-            {[...Array(isMobile ? 60 : 120)].map((_, i) => {
-              const goldenAngle = Math.PI * (3 - Math.sqrt(5))
-              const angle = i * goldenAngle
-              const radius = 60 + Math.sqrt(i) * (isMobile ? 20 : 30)
-
-              const x = Math.cos(angle) * radius
-              const y = Math.sin(angle) * radius
-
-              const size = Math.random() * 2 + 0.5
-              const delay = Math.random() * 6
-              const duration = 3 + Math.random() * 5
-              const colors = ["#00d9ff", "#00ff88", "#ff00ff", "#ffaa00"]
-              const color = colors[Math.floor(Math.random() * colors.length)]
-
-              return (
-                <div
-                  key={i}
-                  className="absolute rounded-full animate-star-blink"
-                  style={{
-                    width: `${size}px`,
-                    height: `${size}px`,
-                    left: `calc(50% + ${x}px)`,
-                    top: `calc(50% + ${y}px)`,
-                    backgroundColor: color,
-                    opacity: Math.random() * 0.6 + 0.3,
-                    animationDelay: `${delay}s`,
-                    animationDuration: `${duration}s`,
-                    boxShadow: `0 0 ${size * 2}px ${color}`,
-                  }}
-                />
-              )
-            })}
-          </div>
-
-          {/* Legend - Responsive Grid */}
-          <div className="mt-40 sm:mt-48 md:mt-55 grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 px-2">
-            {skillOrbits.map((orbit, index) => (
               <div
-                key={index}
-                className="p-3 sm:p-4 rounded-lg backdrop-blur-md border transition-all hover:scale-105"
-                style={{
-                  backgroundColor: `${orbit.color}15`,
-                  borderColor: `${orbit.color}40`,
-                }}
+                className="transition-transform duration-300 group-hover:scale-110"
+                style={{ filter: hoveredSkill === tech.name ? `drop-shadow(0 0 8px ${tech.color}80)` : "none" }}
               >
-                <div className="text-xl sm:text-2xl mb-1 sm:mb-2">{orbit.icon}</div>
-                <h3 className="font-bold text-white text-xs sm:text-sm">{orbit.label}</h3>
-                <p className="text-xs text-gray-300 mt-1">{orbit.skills.length} skills</p>
+                {tech.img ? (
+                  <div className="w-10 h-10 relative flex items-center justify-center">
+                    <img src={tech.img} alt={tech.name} className="w-9 h-9 object-contain" />
+                  </div>
+                ) : (
+                  <TechIcon name={tech.name} color={tech.color} />
+                )}
               </div>
-            ))}
-          </div>
+              <span
+                className="text-xs font-medium text-center leading-tight transition-colors duration-200"
+                style={{ color: hoveredSkill === tech.name ? tech.color : "#9ca3af" }}
+              >
+                {tech.name}
+              </span>
+              <span
+                className="text-[10px] px-1.5 py-0.5 rounded-full opacity-70"
+                style={{ background: `${tech.color}15`, color: tech.color }}
+              >
+                {tech.category}
+              </span>
+            </div>
+          ))}
         </div>
 
-        <style jsx>{`
-          @keyframes star-blink {
-            0%,
-            100% {
-              opacity: 0.2;
-              transform: scale(0.8);
-            }
-            50% {
-              opacity: 1;
-              transform: scale(1.3);
-            }
-          }
+        {/* Core Expertise */}
+        <div className="text-center mb-10">
+          <h3 className="text-2xl sm:text-3xl font-bold text-white mb-2">Core <span className="text-gradient-cyan">Expertise</span></h3>
+          <p className="text-gray-400 text-sm">What I bring to every project</p>
+        </div>
 
-          .animate-star-blink {
-            animation: star-blink infinite ease-in-out alternate;
-          }
-
-          @keyframes draw-line {
-            from {
-              stroke-dasharray: 1000;
-              stroke-dashoffset: 1000;
-            }
-            to {
-              stroke-dasharray: 1000;
-              stroke-dashoffset: 0;
-            }
-          }
-
-          .animate-draw-line {
-            animation: draw-line 1.8s ease-out forwards;
-            stroke-dasharray: 1000;
-            stroke-dashoffset: 1000;
-          }
-        `}</style>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {expertise.map((item, i) => (
+            <div
+              key={item.title}
+              className="card-glow rounded-2xl p-5 group hover:-translate-y-1 transition-all duration-300"
+              style={{
+                opacity: isVisible ? 1 : 0,
+                transform: isVisible ? "translateY(0)" : "translateY(30px)",
+                transition: `all 0.5s ease ${300 + i * 80}ms`,
+              }}
+            >
+              <div className="flex items-start gap-3 mb-3">
+                <div
+                  className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                  style={{ background: `${item.color}15`, border: `1px solid ${item.color}30` }}
+                >
+                  <item.icon size={18} style={{ color: item.color }} />
+                </div>
+                <h4
+                  className="font-semibold text-white text-sm leading-snug pt-1"
+                  style={{ color: "white" }}
+                >
+                  {item.title}
+                </h4>
+              </div>
+              <p className="text-gray-500 text-xs leading-relaxed">{item.desc}</p>
+              <div
+                className="mt-3 h-0.5 w-0 group-hover:w-full transition-all duration-500 rounded-full"
+                style={{ background: `linear-gradient(90deg, ${item.color}, transparent)` }}
+              />
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   )

@@ -2,311 +2,183 @@
 
 import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
-import Button from "./button"
-import Social from "./social"
-import AnimatedBackground from "./AnimatedBackground"
+import { Github, Linkedin, Mail, ExternalLink, Download, Code2, Cpu, Globe } from "lucide-react"
 
 export default function Hero() {
   const [isVisible, setIsVisible] = useState(false)
-  const rotatingImageRef = useRef(null)
-  const autoRotatingImageRef = useRef(null)
-  const leftCardRef = useRef(null)
+  const [typedText, setTypedText] = useState("")
+  const titles = ["Full Stack Developer", "AI-Powered Engineer", "Mobile App Builder", "Scalable Web Architect"]
+  const titleIndex = useRef(0)
+  const charIndex = useRef(0)
+  const isDeleting = useRef(false)
 
   useEffect(() => {
     setIsVisible(true)
-
-    // Scroll-based rotation for right side image
-    const handleScroll = () => {
-      if (rotatingImageRef.current) {
-        const scrollY = window.scrollY
-        const rotation = scrollY * 0.2
-        rotatingImageRef.current.style.transform = `rotate(${rotation}deg)`
+    const type = () => {
+      const current = titles[titleIndex.current]
+      if (isDeleting.current) {
+        setTypedText(current.substring(0, charIndex.current - 1))
+        charIndex.current -= 1
+        if (charIndex.current === 0) {
+          isDeleting.current = false
+          titleIndex.current = (titleIndex.current + 1) % titles.length
+        }
+      } else {
+        setTypedText(current.substring(0, charIndex.current + 1))
+        charIndex.current += 1
+        if (charIndex.current === current.length) {
+          isDeleting.current = true
+          setTimeout(type, 1800)
+          return
+        }
       }
+      setTimeout(type, isDeleting.current ? 50 : 80)
     }
-
-    // Auto rotation for left side image
-    let animationId
-    let rotationAngle = 0
-
-    const autoRotate = () => {
-      if (autoRotatingImageRef.current) {
-        rotationAngle += 0.5 // Adjust speed by changing this value
-        autoRotatingImageRef.current.style.transform = `rotate(${rotationAngle}deg)`
-      }
-      animationId = requestAnimationFrame(autoRotate)
-    }
-
-    autoRotate()
-
-    // Left card slide-in animation
-    if (leftCardRef.current) {
-      leftCardRef.current.style.transform = "translateX(0)"
-      leftCardRef.current.style.opacity = "1"
-    }
-
-    window.addEventListener("scroll", handleScroll)
-    return () => {
-      window.removeEventListener("scroll", handleScroll)
-      cancelAnimationFrame(animationId)
-    }
+    const t = setTimeout(type, 500)
+    return () => clearTimeout(t)
   }, [])
+
+  const stats = [
+    { icon: Code2, label: "Projects Shipped", value: "20+" },
+    { icon: Globe, label: "Years Experience", value: "4+" },
+    { icon: Cpu, label: "Tech Mastered", value: "12+" },
+  ]
+
+  const socials = [
+    { icon: Github, href: "https://github.com/humaira-sultana059", label: "GitHub" },
+    { icon: Linkedin, href: "https://www.linkedin.com/in/humaira-sultana-b8a8b5250/", label: "LinkedIn" },
+    { icon: Mail, href: "mailto:humairasultana059@gmail.com", label: "Email" },
+    { icon: ExternalLink, href: "https://my-portfolio-ten-wine-ngeznkwzle.vercel.app/", label: "Portfolio" },
+  ]
 
   return (
     <section
       id="home"
-      className="min-h-[110vh] lg:min-h-screen md:min-h-[160vh] flex items-center justify-center px-2 sm:px-6 lg:px-8 pt-6 relative overflow-hidden bg-black antialiased"
-      style={{
-        opacity: isVisible ? 1 : 0,
-        transition: "opacity 0.8s ease-in-out",
-      }}
+      className="min-h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8 pt-16 relative overflow-hidden bg-[#060b14] bg-grid"
+      style={{ opacity: isVisible ? 1 : 0, transition: "opacity 0.6s ease" }}
     >
-      {/* Background video */}
-      <video
-        className="absolute top-0 left-0 w-full h-[130vh] max-md:h-[162vh] max-lg:h-[224vh] object-cover z-1"
-        src="/hero-bg.mp4"
-        autoPlay
-        loop
-        muted
-        playsInline
+      {/* Ambient glow orbs */}
+      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-cyan-500/8 rounded-full blur-3xl animate-pulse-slow pointer-events-none" />
+      <div
+        className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-violet-600/8 rounded-full blur-3xl animate-pulse-slow pointer-events-none"
+        style={{ animationDelay: "3s" }}
       />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-cyan-500/3 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="mx-auto mt-[-120px] flex flex-col lg:flex-row items-center justify-between w-full gap-8 relative z-10">
-        {/* Mobile - Profile Image */}
-        <div className="lg:hidden w-full flex justify-center relative mt-[-10px] pt-24">
-          {/* Sun ray overlay on image */}
-          <div className="absolute inset-0 bg-gradient-to-br from-pink-500/25 via-transparent to-transparent transform skew-x-12 z-20 mix-blend-overlay"></div>
-
-          {/* Light beam hitting the image */}
-          <div className="absolute top-4 right-4 w-40 h-40 bg-gradient-to-br from-pink-400/30 to-transparent transform rotate-45 skew-x-12 blur-sm z-15"></div>
-
-          {/* Main image container */}
-          <div className="relative z-10">
-            <div className="w-64 h-64 sm:w-70 sm:h-70 relative transition-transform duration-100  bg-transparent rounded-full inset border border-pink-950  shadow-pink-800 shadow-lg">
-              <Image src="/Humaira_3.png" alt="Frame" fill className="object-contain z-10   rounded-full" priority />
-            </div>
-          </div>
-        </div>
-        {/* Left Side - Auto Rotating Image with Moving Border Card */}
-        <div className="lg:w-2/3 w-full flex justify-center">
+      <div className="container mx-auto max-w-6xl relative z-10">
+        <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
+          {/* Left — Text */}
           <div
-            ref={leftCardRef}
-            className="card relative w-full max-w-4xl transition-all duration-1000 ease-out"
-            style={{
-              transform: "translateX(-100px)",
-              opacity: 0,
-            }}
+            className="flex-1 text-center lg:text-left"
+            style={{ animation: isVisible ? "slide-up 0.7s ease-out 0.1s both" : "none" }}
           >
-            {/* Moving orange segment */}
-            <div className="border-orange-segment"></div>
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/5 text-cyan-400 text-sm font-medium mb-6">
+              <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+              Available for new opportunities
+            </div>
 
-            {/* Content container */}
-            <div className="content flex flex-row items-center justify-center max-md:items-end gap-8 max-md:gap-3 w-full  max-md:py-3 px-8 py-8">
-              {/* Image section */}
-              <div className="flex flex-col items-center gap-6">
-                <div className="relative">
-                  <div
-                    ref={autoRotatingImageRef}
-                    className="w-52 h-52 sm:w-70 sm:h-70 max-sm:w-32 max-sm:h-32 relative transition-transform duration-100"
-                  >
-                    <Image src="/d_1.png" alt="Portfolio" fill className="object-contain" priority />
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-4 leading-tight">
+              Hi, I'm <span className="text-gradient-cyan">Humaira</span>
+            </h1>
+
+            <div className="h-10 mb-4 flex items-center justify-center lg:justify-start">
+              <span className="text-xl sm:text-2xl text-cyan-300 font-semibold">
+                {typedText}
+                <span className="inline-block w-0.5 h-6 bg-cyan-400 ml-1 animate-pulse" />
+              </span>
+            </div>
+
+            <p className="text-gray-400 text-base sm:text-lg leading-relaxed mb-8 max-w-xl mx-auto lg:mx-0">
+              AI-Powered Full Stack Engineer building scalable web & mobile solutions. Specialized in React, Next.js,
+              React Native, Node.js — delivering production-grade products with great UX.
+            </p>
+
+            {/* Stats */}
+            <div className="flex items-center justify-center lg:justify-start gap-6 mb-8">
+              {stats.map(({ icon: Icon, label, value }) => (
+                <div key={label} className="flex flex-col items-center lg:items-start">
+                  <div className="flex items-center gap-1.5">
+                    <Icon size={14} className="text-cyan-400" />
+                    <span className="text-2xl font-bold text-white">{value}</span>
                   </div>
+                  <span className="text-xs text-gray-500">{label}</span>
                 </div>
-                <div className="flex flex-col sm:flex-row gap-4 max-md:gap-1 justify-center">
-                  <Social />
-                </div>
-              </div>
+              ))}
+            </div>
 
-              {/* Text section */}
-              <div className="flex-1 text-center lg:text-left max-sm:mt-10">
-                <h1 className="text-2xl max-sm:text-[18px] sm:text-3xl lg:text-6xl font-bold text-white mb-6 max-md:mb-2">
-                  Hi, I'm <span className="text-fuchsia-600">Humaira</span>
-                </h1>
-                <p className="text-[13px] max-sm:text-[11px] sm:text-lg lg:text-xl text-gray-200 mb-8 max-md:mb-2 italic">
-                  Full Stack Web & Mobile App Developer
-                </p>
-                <p className="text-[15px] max-md:text-[9px] text-gray-300 mb-8 max-w-2xl max-md:mb-6">
-                  Full Stack Developer skilled in React Native, React.js, Next.js, Node.js, and MongoDB — crafting
-                  scalable, high-performance web and mobile experiences.
-                </p>
-                <Button />
-              </div>
+            {/* CTAs */}
+            <div className="flex flex-wrap gap-3 justify-center lg:justify-start mb-8">
+              <a
+                href="#projects"
+                className="px-6 py-3 rounded-xl bg-cyan-500 text-[#060b14] font-semibold text-sm hover:bg-cyan-400 transition-all duration-300 shadow-lg shadow-cyan-500/25 hover:shadow-cyan-500/40 hover:-translate-y-0.5"
+              >
+                View My Work
+              </a>
+              <a
+                href="#contact"
+                className="px-6 py-3 rounded-xl border border-cyan-500/40 text-cyan-300 font-semibold text-sm hover:bg-cyan-500/10 transition-all duration-300 hover:-translate-y-0.5"
+              >
+                Let's Talk
+              </a>
+            </div>
+
+            {/* Socials */}
+            <div className="flex items-center justify-center lg:justify-start gap-3">
+              {socials.map(({ icon: Icon, href, label }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="w-10 h-10 rounded-lg border border-[#1a2e40] bg-[#0d1526] flex items-center justify-center text-gray-400 hover:text-cyan-400 hover:border-cyan-500/50 hover:bg-cyan-500/10 transition-all duration-300"
+                >
+                  <Icon size={17} />
+                </a>
+              ))}
             </div>
           </div>
-        </div>
 
-        {/* Right Side - Image with Sun Ray Overlay */}
-        <div className="max-lg:hidden lg:w-1/3 w-full flex justify-center relative">
-          {/* Sun ray overlay on image */}
-          <div className="absolute inset-0 bg-gradient-to-br from-pink-500/25 via-transparent to-transparent transform skew-x-12 z-20 mix-blend-overlay"></div>
+          {/* Right — Profile card */}
+          <div
+            className="flex-shrink-0 flex flex-col items-center gap-6"
+            style={{ animation: isVisible ? "slide-up 0.7s ease-out 0.3s both" : "none" }}
+          >
+            {/* Glowing profile ring */}
+            <div className="relative">
+              <div className="absolute inset-0 rounded-full bg-gradient-to-br from-cyan-500/40 via-violet-600/30 to-cyan-500/40 blur-2xl animate-glow-pulse" />
+              <div className="relative w-56 h-56 sm:w-64 sm:h-64 rounded-full border-2 border-cyan-500/30 overflow-hidden bg-[#0d1526] shadow-2xl shadow-cyan-500/20">
+                <Image
+                  src="/profile-img.png"
+                  alt="Humaira Sultana"
+                  fill
+                  className="object-cover rounded-full"
+                  priority
+                />
+              </div>
+              {/* Orbiting badge */}
+              <div className="absolute -bottom-3 -right-3 px-3 py-1.5 rounded-full bg-[#0d1526] border border-cyan-500/40 shadow-lg flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+                <span className="text-xs text-cyan-300 font-medium">Open to work</span>
+              </div>
+            </div>
 
-          {/* Light beam hitting the image */}
-          <div className="absolute top-4 right-4 w-40 h-40 bg-gradient-to-br from-pink-400/30 to-transparent transform rotate-45 skew-x-12 blur-sm z-15"></div>
-
-          {/* Main image container */}
-          <div className="relative z-10">
-            <div className="w-64 h-64 sm:w-70 sm:h-70 relative transition-transform duration-100  bg-transparent rounded-full inset border border-pink-950  shadow-pink-800 shadow-lg">
-              <Image src="/Humaira_3.png" alt="Frame" fill className="object-contain z-10   rounded-full" priority />
+            {/* Quick info */}
+            <div className="card-glow rounded-2xl p-4 w-full max-w-xs space-y-2">
+              {[
+                { label: "Location", value: "Chattogram, Bangladesh" },
+                { label: "Focus", value: "Full Stack + AI" },
+                { label: "Languages", value: "English, Bangla, Hindi" },
+              ].map(({ label, value }) => (
+                <div key={label} className="flex items-center justify-between text-sm">
+                  <span className="text-gray-500">{label}</span>
+                  <span className="text-gray-200 font-medium">{value}</span>
+                </div>
+              ))}
             </div>
           </div>
         </div>
       </div>
-
-      <style jsx>{`
-        .card {
-          background: rgba(5, 5, 5, 0.33);
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          box-shadow: 0px 0px 1px 1px #00000088;
-          position: relative;
-          overflow: hidden;
-          border-radius: 18px;
-          min-height: 200px;
-          border: 1px solid #363636;
-          backdropfilter: "blur(12px) saturate(180%)";
-        }
-
-        .card .content {
-          border-radius: 18px;
-          background: #000;
-          backdropfilter: "blur(12px) saturate(180%)";
-          width: calc(100% - 1px);
-          height: calc(100% - 1px);
-          z-index: 1;
-          color: white;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          position: relative;
-          /* Gradient box shadow */
-          box-shadow: 
-      /* Inner shadows with gradient colors */ rgba(236, 72, 153, 0.15) 0px -23px 25px 0px inset,
-            rgba(219, 39, 119, 0.2) 0px -36px 30px 0px inset, rgba(190, 24, 93, 0.1) 0px -39px 20px 0px inset,
-            /* Outer shadows with gradient colors */ rgba(236, 72, 153, 0.1) 0px 2px 1px,
-            rgba(219, 39, 119, 0.15) 0px 4px 2px, rgba(190, 24, 93, 0.2) 0px 8px 4px,
-            rgba(159, 18, 57, 0.2) 0px 16px 8px, rgba(136, 19, 55, 0.15) 0px 20px 16px;
-        }
-
-        /* Moving orange segment with gradient ends */
-        .border-orange-segment {
-          position: absolute;
-          top: -1px;
-          left: -1px;
-          width: 90px;
-          height: 2px;
-          background: linear-gradient(90deg, transparent 0%, #ffa500 20%, #ffa500 80%, transparent 100%);
-          z-index: 1;
-          animation: moveAround 18s linear infinite;
-          border-radius: 5px;
-          opacity: 1;
-        }
-
-        @keyframes moveAround {
-          0% {
-            top: -1px;
-            left: -1px;
-            width: 120px;
-            height: 2px;
-            background: linear-gradient(90deg, transparent 0%, #ffa500 20%, #ffa500 80%, transparent 100%);
-          }
-          25% {
-            top: -1px;
-            left: calc(100% - 59px);
-            width: 120px;
-            height: 2px;
-            background: linear-gradient(90deg, transparent 0%, #ffa500 20%, #ffa500 80%, transparent 100%);
-          }
-          26% {
-            top: -1px;
-            left: calc(100% - 1px);
-            width: 2px;
-            height: 120px;
-            background: linear-gradient(180deg, transparent 0%, #ffa500 20%, #ffa500 80%, transparent 100%);
-          }
-          50% {
-            top: calc(100% - 59px);
-            left: calc(100% - 1px);
-            width: 2px;
-            height: 120px;
-            background: linear-gradient(180deg, transparent 0%, #ffa500 20%, #ffa500 80%, transparent 100%);
-          }
-          51% {
-            top: calc(100% - 1px);
-            left: calc(100% - 59px);
-            width: 120px;
-            height: 2px;
-            background: linear-gradient(270deg, transparent 0%, #ffa500 20%, #ffa500 80%, transparent 100%);
-          }
-          75% {
-            top: calc(100% - 1px);
-            left: -1px;
-            width: 120px;
-            height: 2px;
-            background: linear-gradient(270deg, transparent 0%, #ffa500 20%, #ffa500 80%, transparent 100%);
-          }
-          76% {
-            top: calc(100% - 59px);
-            left: -1px;
-            width: 2px;
-            height: 120px;
-            background: linear-gradient(0deg, transparent 0%, #ffa500 20%, #ffa500 80%, transparent 100%);
-          }
-          99% {
-            top: -1px;
-            left: -1px;
-            width: 2px;
-            height: 120px;
-            background: linear-gradient(0deg, transparent 0%, #ffa500 20%, #ffa500 80%, transparent 100%);
-          }
-          100% {
-            top: -1px;
-            left: -1px;
-            width: 120px;
-            height: 2px;
-            background: linear-gradient(90deg, transparent 0%, #ffa500 20%, #ffa500 80%, transparent 100%);
-          }
-        }
-      `}</style>
-
-      {/* Add custom animation classes to global CSS */}
-      <style jsx global>{`
-        @keyframes ray {
-          0%,
-          100% {
-            opacity: 0.2;
-            transform: rotate(45deg) skew(12deg) translateX(0px);
-          }
-          50% {
-            opacity: 0.4;
-            transform: rotate(45deg) skew(12deg) translateX(10px);
-          }
-        }
-
-        @keyframes ray-slower {
-          0%,
-          100% {
-            opacity: 0.15;
-            transform: rotate(45deg) skew(12deg) translateX(5px);
-          }
-          50% {
-            opacity: 0.3;
-            transform: rotate(45deg) skew(12deg) translateX(15px);
-          }
-        }
-
-        .animate-ray {
-          animation: ray 3s ease-in-out infinite;
-        }
-
-        .animate-ray-slower {
-          animation: ray-slower 4s ease-in-out infinite;
-        }
-
-        /* Custom skew utilities */
-        .skew-x-12 {
-          transform: skewX(12deg);
-        }
-      `}</style>
     </section>
   )
 }

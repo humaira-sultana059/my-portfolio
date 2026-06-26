@@ -9,10 +9,27 @@ export default function Navigation() {
   const [active, setActive] = useState("#home")
 
   useEffect(() => {
+    const sectionIds = navLinks.map((l) => l.href.replace("#", ""))
+
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50)
+
+      // Find which section is currently in view
+      const scrollY = window.scrollY + 80 // offset for navbar height
+      let current = "#home"
+
+      for (const id of sectionIds) {
+        const el = document.getElementById(id)
+        if (el && el.offsetTop <= scrollY) {
+          current = `#${id}`
+        }
+      }
+
+      setActive(current)
     }
-    window.addEventListener("scroll", handleScroll)
+
+    window.addEventListener("scroll", handleScroll, { passive: true })
+    handleScroll() // run once on mount to set initial active
     return () => window.removeEventListener("scroll", handleScroll)
   }, [])
 
@@ -24,118 +41,105 @@ export default function Navigation() {
     { href: "#contact", label: "Contact" },
   ]
 
+  const handleNav = (href) => {
+    setActive(href)
+    setIsMobileMenuOpen(false)
+    const el = document.querySelector(href)
+    if (!el) return
+    if (window.__lenis) {
+      window.__lenis.scrollTo(el, { offset: -64, duration: 1.2 })
+    } else {
+      el.scrollIntoView({ behavior: "smooth" })
+    }
+  }
+
   return (
     <nav
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled || isMobileMenuOpen
-          ? "backdrop-blur-md bg-black/50 shadow-lg border-b border-pink-500/20"
+          ? "backdrop-blur-xl bg-[#060b14]/80 shadow-lg border-b border-cyan-500/10"
           : "bg-transparent"
       }`}
     >
-      <div className="container mx-auto px-4 sm:px-6 md:px-0 lg:px-8">
-        <div className="flex items-center md:justify-start justify-between h-16">
-          <a href="#home" className="text-xl font-bold text-pink-500 flex items-center gap-2">
-            <img src="/hs.png" alt="Humaira Sultana" className="w-10 h-10" />
-          </a>
-
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex md:ml-10 lg:ml-32">
-            <div className="flex items-center flex-wrap gap-px bg-backdrop-blur bg-slate-800/50 p-px rounded-[20px] border-t border-gray-700">
-              {navLinks.map((link, index) => (
-                <label
-                  key={link.href}
-                  className={`
-                    w-28 h-10 bg-backdrop-blur bg-gradient-to-b from-gray-900 from-gray-950
-                    flex flex-col items-center justify-center py-2
-                    transition-all duration-100 ease-linear
-                     relative cursor-pointer 
-                    shadow-lg
-                    ${
-                      active === link.href
-                        ? "shadow-none bg-backdrop-blur bg-gradient-to-b from-pink-900 to-pink-800 border-none"
-                        : ""
-                    }
-                    ${index === 0 ? "rounded-l-[20px]" : ""}
-                    ${index === navLinks.length - 1 ? "rounded-r-[20px]" : ""}
-                  `}
-                >
-                  <input
-                    type="radio"
-                    name="navbar"
-                    checked={active === link.href}
-                    onChange={() => setActive(link.href)}
-                    onClick={() => (window.location.hash = link.href)}
-                    aria-label={`Navigate to ${link.label}`}
-                    className="hidden"
-                  />
-                  <span
-                    className={`
-                    text-white text-sm font-extrabold uppercase
-                    transition-all duration-100 ease-linear
-                    [-webkit-text-stroke:1px_rgba(0,0,0,0.3)]
-                    [text-shadow:0px_2px_3px_rgba(0,0,0,0.3)]
-                    ${active === link.href ? "[text-shadow:0px_0px_12px_rgba(255,255,255,0.5)]" : ""}
-                  `}
-                  >
-                    {link.label}
-                  </span>
-
-                  {/* Gradient overlay */}
-                  <div
-                    className={`
-                    absolute inset-0 rounded-md pointer-events-none
-                    bg-gradient-to-b transition-all duration-100 ease-linear
-                    ${
-                      active === link.href
-                        ? "from-transparent via-white/10 to-transparent"
-                        : "from-transparent via-transparent to-transparent"
-                    }
-                  `}
-                  />
-                </label>
-              ))}
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl">
+        <div className="flex items-center justify-between h-16">
+          {/* Logo */}
+          <button onClick={() => handleNav("#home")} className="flex items-center gap-3 group">
+            {/* Logo image from public folder */}
+            <div className="relative flex-shrink-0">
+              <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-cyan-500 to-violet-600 opacity-10 blur-md group-hover:opacity-20 transition-opacity duration-300" />
+              <img
+                src="/logo.png"
+                alt="Humaira Sultana Logo"
+                className="relative z-10 w-30 h-auto rounded-xl object-contain"
+              />
             </div>
+          </button>
+
+          {/* Desktop nav */}
+          <div className="hidden md:flex items-center gap-1 bg-[#0d1526]/80 border border-[#1a2e40] backdrop-blur-md rounded-full px-2 py-1.5">
+            {navLinks.map(({ href, label }) => (
+              <button
+                key={href}
+                onClick={() => handleNav(href)}
+                className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200 ${
+                  active === href
+                    ? "bg-gradient-to-r from-cyan-500/20 to-violet-600/20 text-cyan-300 border border-cyan-500/30"
+                    : "text-gray-400 hover:text-white"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
 
-          {/* Mobile Menu Button */}
-          <button
-            className="md:hidden text-white hover:text-pink-500 transition-colors"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            aria-label="Toggle mobile menu"
-            aria-expanded={isMobileMenuOpen}
-          >
-            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
+          {/* CTA + mobile */}
+          <div className="flex items-center gap-3">
+            <a
+              href="#contact"
+              className="hidden sm:block px-4 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-sm font-medium hover:bg-cyan-500/20 transition-all duration-200"
+            >
+              Hire Me
+            </a>
+            <button
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-label="Toggle menu"
+              className="md:hidden relative w-9 h-9 flex items-center justify-center rounded-lg transition-all duration-200"
+              style={{
+                background: isMobileMenuOpen
+                  ? "linear-gradient(135deg, rgba(0,212,255,0.15), rgba(124,58,237,0.15))"
+                  : "linear-gradient(135deg, rgba(0,212,255,0.08), rgba(124,58,237,0.08))",
+                border: isMobileMenuOpen
+                  ? "1px solid rgba(0,212,255,0.6)"
+                  : "1px solid rgba(0,212,255,0.3)",
+                boxShadow: isMobileMenuOpen
+                  ? "0 0 12px rgba(0,212,255,0.25), inset 0 1px 0 rgba(255,255,255,0.08)"
+                  : "0 0 6px rgba(0,212,255,0.1), inset 0 1px 0 rgba(255,255,255,0.05)",
+              }}
+            >
+              {isMobileMenuOpen
+                ? <X size={17} className="text-cyan-300" />
+                : <Menu size={17} className="text-cyan-300" />}
+            </button>
+          </div>
         </div>
 
-        {/* Mobile Navigation */}
+        {/* Mobile menu */}
         {isMobileMenuOpen && (
-          <div className="md:hidden py-4 border-t border-pink-500/20 flex">
-            <div className="flex flex-col w-full">
-              {navLinks.map((link) => (
-                <label
-                  key={link.href}
-                  className={`
-                    py-2 px-4 transition-colors cursor-pointer
-                    ${active === link.href ? "text-pink-500 font-semibold" : "text-white hover:text-pink-500"}
-                  `}
-                >
-                  <input
-                    type="radio"
-                    name="navbar-mobile"
-                    checked={active === link.href}
-                    onChange={() => {
-                      setActive(link.href)
-                      setIsMobileMenuOpen(false)
-                      window.location.hash = link.href
-                    }}
-                    className="hidden"
-                    aria-label={`Navigate to ${link.label}`}
-                  />
-                  <span>{link.label}</span>
-                </label>
-              ))}
-            </div>
+          <div className="md:hidden py-4 border-t border-[#1a2e40] space-y-1">
+            {navLinks.map(({ href, label }) => (
+              <button
+                key={href}
+                onClick={() => handleNav(href)}
+                className={`w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
+                  active === href
+                    ? "bg-cyan-500/10 text-cyan-300 border border-cyan-500/20"
+                    : "text-gray-400 hover:text-white hover:bg-white/5"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
         )}
       </div>
