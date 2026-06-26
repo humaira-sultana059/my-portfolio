@@ -175,6 +175,7 @@ export default function Hero() {
                   <span className="text-gray-200 font-medium">{value}</span>
                 </div>
               ))}
+              
             </div>
           </div>
         </div>
