@@ -1,17 +1,17 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
-import { Briefcase, GraduationCap, Calendar, Languages } from "lucide-react"
+import { useRef } from "react"
+import { motion, useScroll, useSpring } from "framer-motion"
+import { Calendar, GraduationCap, Languages } from "lucide-react"
+import { EASE, Eyebrow, Reveal, Section, SplitWords } from "./motion"
 
 const experiences = [
   {
-    title: "Full Stack Developer",
+    title: "Full Stack Engineer",
     company: "Async Software Limited",
-    initial: "A",
     period: "Jan 2026 – Present",
     type: "Full-time",
     current: true,
-    color: "#00d4ff",
     points: [
       "Built and delivered 6+ software solutions including AI-driven web applications, interactive dashboards, mobile apps, and full-featured eCommerce platforms.",
       "Led architecture decisions for scalable backend systems and REST APIs used across multiple client projects.",
@@ -22,11 +22,9 @@ const experiences = [
   {
     title: "Full Stack Developer",
     company: "Web Code Care",
-    initial: "W",
     period: "Sep 2023 – Dec 2025",
     type: "Full-time",
     current: false,
-    color: "#7c3aed",
     points: [
       "Built Solvemeet — a cross-platform advisory application using React Native and Node.js.",
       "Integrated real-time messaging and audio/video communication via Socket.io to enhance user engagement.",
@@ -37,11 +35,9 @@ const experiences = [
   {
     title: "React Developer",
     company: "Freelance",
-    initial: "F",
     period: "Sep 2021 – Dec 2022",
     type: "Freelance",
     current: false,
-    color: "#22d3ee",
     points: [
       "Developed and maintained web and mobile applications including eastgold.az and the Green Investment platform.",
       "Built responsive, pixel-perfect UIs with React.js and Tailwind CSS.",
@@ -51,288 +47,142 @@ const experiences = [
   },
 ]
 
-const education = [
-  {
-    degree: "Bachelor of Science in Psychology",
-    institution: "Eden Mohila College",
-    period: "May 2019 – Jan 2024",
-    detail: "Relevant coursework in Structural Design and Project Management.",
-    color: "#8b5cf6",
-    initial: "E",
-  },
-]
+const education = {
+  degree: "Bachelor of Science in Psychology",
+  institution: "Eden Mohila College",
+  period: "May 2019 – Jan 2024",
+  detail: "Relevant coursework in Structural Design and Project Management.",
+}
+
+function TimelineItem({ exp, i }) {
+  return (
+    <div className="relative pl-10 sm:pl-16">
+      {/* Dot — fills brown when the item reaches the middle of the screen */}
+      <motion.span
+        initial={{ scale: 0.6, backgroundColor: "#e4e4e7" }}
+        whileInView={{ scale: 1, backgroundColor: "#a0602f" }}
+        viewport={{ once: true, margin: "0px 0px -45% 0px" }}
+        transition={{ duration: 0.5, ease: EASE }}
+        className="absolute left-[7px] sm:left-[15px] top-8 w-[18px] h-[18px] rounded-full ring-[6px] ring-white"
+      />
+
+      <motion.div
+        initial={{ opacity: 0, x: 60 }}
+        whileInView={{ opacity: 1, x: 0 }}
+        viewport={{ once: true, amount: 0.3 }}
+        transition={{ duration: 0.9, ease: EASE, delay: 0.05 * i }}
+        whileHover={{ y: -4 }}
+        className="group rounded-2xl bg-surface-light-2 border border-transparent hover:border-primary/30 hover:shadow-xl hover:shadow-primary/10 p-6 sm:p-8 transition-[border-color,box-shadow] duration-300"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-5">
+          <div>
+            <div className="flex items-center gap-2 flex-wrap mb-1">
+              <h3 className="text-xl sm:text-2xl font-bold text-zinc-900">{exp.title}</h3>
+              {exp.current && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary text-white text-xs font-semibold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                  Current
+                </span>
+              )}
+            </div>
+            <p className="text-primary font-semibold">{exp.company}</p>
+          </div>
+          <div className="flex flex-wrap gap-2 shrink-0">
+            <span className="inline-flex items-center gap-1.5 text-xs text-zinc-600 bg-white px-3 py-1.5 rounded-full">
+              <Calendar size={12} />
+              {exp.period}
+            </span>
+            <span className="text-xs px-3 py-1.5 rounded-full bg-zinc-900 text-white font-medium">{exp.type}</span>
+          </div>
+        </div>
+
+        <ul className="space-y-2.5">
+          {exp.points.map((p, j) => (
+            <li key={j} className="flex gap-3 text-sm sm:text-[15px] text-zinc-600 leading-relaxed">
+              <span className="mt-2 w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
+              {p}
+            </li>
+          ))}
+        </ul>
+      </motion.div>
+    </div>
+  )
+}
 
 export default function Experience() {
-  const sectionRef = useRef(null)
-  const [isVisible, setIsVisible] = useState(false)
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) setIsVisible(true) },
-      { threshold: 0.1 }
-    )
-    if (sectionRef.current) observer.observe(sectionRef.current)
-    return () => observer.disconnect()
-  }, [])
+  const timelineRef = useRef(null)
+  const { scrollYProgress } = useScroll({ target: timelineRef, offset: ["start 0.7", "end 0.6"] })
+  const lineScale = useSpring(scrollYProgress, { stiffness: 120, damping: 30 })
 
   return (
-    <section
-      id="experience"
-      ref={sectionRef}
-      className="py-24 px-4 sm:px-6 lg:px-8 bg-[#060b14] bg-grid relative overflow-hidden"
-    >
-      <div className="absolute top-1/4 right-1/4 w-80 h-80 bg-violet-600/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 left-1/4 w-72 h-72 bg-cyan-500/5 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="container mx-auto max-w-4xl relative z-10">
-        {/* Header */}
-        <div
-          className="text-center mb-16"
-          style={{
-            opacity: isVisible ? 1 : 0,
-            transform: isVisible ? "translateY(0)" : "translateY(20px)",
-            transition: "all 0.6s ease",
-          }}
-        >
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-violet-500/30 bg-violet-500/5 text-violet-400 text-sm font-medium mb-4">
-            <span className="w-2 h-2 rounded-full bg-violet-400 animate-pulse" />
-            Career Journey
+    <Section id="experience" tone="light" shape="fall">
+      <div className="relative mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-14 grid lg:grid-cols-[0.85fr_1.15fr] gap-12 lg:gap-16 items-start">
+        {/* Left: stays in place while the timeline scrolls */}
+        <div className="lg:sticky lg:top-28 space-y-4">
+          <div className="mb-8">
+            <Eyebrow index="03" tone="light">
+              Journey
+            </Eyebrow>
+            <h2 className="text-4xl sm:text-6xl font-bold tracking-tight leading-[1.05] mb-5">
+              <SplitWords text="Experience & education" highlight={["education"]} />
+            </h2>
+            <p className="text-zinc-600 text-base sm:text-lg leading-relaxed max-w-md">
+              Five years of building production apps — from freelance projects to leading features at a software
+              company.
+            </p>
           </div>
-          <h2 className="text-4xl sm:text-5xl font-bold text-white mb-4">
-            Experience &{" "}
-            <span className="text-gradient-cyan">Education</span>
-          </h2>
-        </div>
 
-        {/* Professional Experience */}
-        <div className="mb-14">
-          <div
-            className="flex items-center gap-3 mb-8"
-            style={{ opacity: isVisible ? 1 : 0, transition: "all 0.5s ease 100ms" }}
-          >
-            <div className="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center">
-              <Briefcase size={17} className="text-cyan-400" />
+          {/* Education */}
+          <Reveal>
+            <div className="rounded-2xl bg-zinc-900 text-white p-6 sm:p-7">
+              <div className="flex items-center justify-between mb-6">
+                <span className="w-11 h-11 rounded-xl bg-primary flex items-center justify-center">
+                  <GraduationCap size={20} />
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-xs text-zinc-300 bg-white/10 px-3 py-1.5 rounded-full">
+                  <Calendar size={12} />
+                  {education.period}
+                </span>
+              </div>
+              <p className="text-xs tracking-[0.25em] uppercase text-zinc-500 mb-2">Education</p>
+              <h3 className="text-xl font-bold mb-1">{education.degree}</h3>
+              <p className="text-primary-soft font-medium mb-2">{education.institution}</p>
+              <p className="text-sm text-zinc-400">{education.detail}</p>
             </div>
-            <h3 className="text-xl font-bold text-white">Professional Experience</h3>
-            <div className="flex-1 h-px bg-gradient-to-r from-cyan-500/20 to-transparent" />
-          </div>
+          </Reveal>
 
-          <div className="relative">
-            {/* Timeline line */}
-            <div
-              className="absolute left-[18px] top-4 bottom-4 w-px hidden sm:block"
-              style={{ background: "linear-gradient(to bottom, #00d4ff60, #7c3aed30, transparent)" }}
-            />
-
-            <div className="space-y-5">
-              {experiences.map((exp, i) => (
-                <div
-                  key={i}
-                  className="sm:pl-12 relative"
-                  style={{
-                    opacity: isVisible ? 1 : 0,
-                    transform: isVisible ? "translateX(0)" : "translateX(-24px)",
-                    transition: `all 0.6s ease ${i * 150 + 150}ms`,
-                  }}
-                >
-                  {/* Timeline dot */}
-                  <div
-                    className="absolute left-2.5 top-6 w-4 h-4 rounded-full hidden sm:flex items-center justify-center"
-                    style={{
-                      background: exp.color,
-                      boxShadow: `0 0 14px ${exp.color}70`,
-                      border: "2px solid #060b14",
-                    }}
-                  >
-                    {exp.current && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-                    )}
-                  </div>
-
-                  {/* Card */}
-                  <div
-                    className="relative rounded-2xl overflow-hidden group hover:-translate-y-0.5 transition-all duration-300"
-                    style={{
-                      background: "linear-gradient(135deg, #0d1a2e, #0a1628)",
-                      border: "1px solid #1a2e40",
-                      boxShadow: "0 4px 24px #00000060, inset 0 1px 0 #ffffff08",
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.borderColor = `${exp.color}40`
-                      e.currentTarget.style.boxShadow = `0 8px 32px ${exp.color}15, inset 0 1px 0 #ffffff10`
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.borderColor = "#1a2e40"
-                      e.currentTarget.style.boxShadow = "0 4px 24px #00000060, inset 0 1px 0 #ffffff08"
-                    }}
-                  >
-                    {/* Left accent stripe */}
-                    <div
-                      className="absolute left-0 top-0 bottom-0 w-1 rounded-l-2xl"
-                      style={{ background: `linear-gradient(to bottom, ${exp.color}, ${exp.color}30)` }}
-                    />
-
-                    <div className="pl-6 pr-5 py-5">
-                      {/* Header row */}
-                      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-4">
-                        <div className="flex items-center gap-3">
-                          {/* Company initial badge */}
-                          <div
-                            className="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-bold flex-shrink-0"
-                            style={{
-                              background: `${exp.color}15`,
-                              border: `1px solid ${exp.color}30`,
-                              color: exp.color,
-                            }}
-                          >
-                            {exp.initial}
-                          </div>
-                          <div>
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <h4 className="text-base font-bold text-white">{exp.title}</h4>
-                              {exp.current && (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-500/10 border border-green-500/25 text-green-400 text-xs font-medium">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-                                  Current
-                                </span>
-                              )}
-                            </div>
-                            <p className="text-sm font-semibold mt-0.5" style={{ color: exp.color }}>
-                              {exp.company}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="flex flex-wrap gap-2 flex-shrink-0">
-                          <span className="flex items-center gap-1.5 text-xs text-gray-400 bg-[#1a2a3a] px-2.5 py-1 rounded-full">
-                            <Calendar size={10} />
-                            {exp.period}
-                          </span>
-                          <span
-                            className="text-xs px-2.5 py-1 rounded-full font-medium"
-                            style={{
-                              background: `${exp.color}15`,
-                              color: exp.color,
-                              border: `1px solid ${exp.color}30`,
-                            }}
-                          >
-                            {exp.type}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Points */}
-                      <ul className="space-y-2">
-                        {exp.points.map((p, j) => (
-                          <li key={j} className="flex gap-2.5 text-sm text-gray-400 leading-relaxed">
-                            <span
-                              className="mt-2 w-1.5 h-1.5 rounded-full flex-shrink-0"
-                              style={{ background: exp.color }}
-                            />
-                            {p}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Education */}
-        <div
-          className="mb-8"
-          style={{
-            opacity: isVisible ? 1 : 0,
-            transform: isVisible ? "translateY(0)" : "translateY(20px)",
-            transition: "all 0.6s ease 550ms",
-          }}
-        >
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-9 h-9 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center">
-              <GraduationCap size={17} className="text-violet-400" />
-            </div>
-            <h3 className="text-xl font-bold text-white">Education</h3>
-            <div className="flex-1 h-px bg-gradient-to-r from-violet-500/20 to-transparent" />
-          </div>
-
-          {education.map((edu, i) => (
-            <div
-              key={i}
-              className="relative rounded-2xl overflow-hidden"
-              style={{
-                background: "linear-gradient(135deg, #0d1a2e, #0a1628)",
-                border: "1px solid #1a2e40",
-                boxShadow: "0 4px 24px #00000060, inset 0 1px 0 #ffffff08",
-              }}
-            >
-              {/* Left accent stripe */}
-              <div
-                className="absolute left-0 top-0 bottom-0 w-1 rounded-l-2xl"
-                style={{ background: `linear-gradient(to bottom, ${edu.color}, ${edu.color}30)` }}
-              />
-
-              <div className="pl-6 pr-5 py-5">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <div
-                      className="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-bold flex-shrink-0"
-                      style={{
-                        background: `${edu.color}15`,
-                        border: `1px solid ${edu.color}30`,
-                        color: edu.color,
-                      }}
-                    >
-                      {edu.initial}
-                    </div>
-                    <div>
-                      <h4 className="text-base font-bold text-white">{edu.degree}</h4>
-                      <p className="text-sm font-semibold mt-0.5" style={{ color: edu.color }}>
-                        {edu.institution}
-                      </p>
-                      <p className="text-gray-500 text-xs mt-1.5 italic">{edu.detail}</p>
-                    </div>
-                  </div>
-                  <span className="flex items-center gap-1.5 text-xs text-gray-400 bg-[#1a2a3a] px-2.5 py-1 rounded-full self-start flex-shrink-0">
-                    <Calendar size={10} />
-                    {edu.period}
+          {/* Languages */}
+          <Reveal delay={0.1}>
+            <div className="rounded-2xl bg-primary text-white p-6 sm:p-7 flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <span className="w-11 h-11 rounded-xl bg-white text-primary flex items-center justify-center">
+                  <Languages size={20} />
+                </span>
+                <p className="text-xs tracking-[0.25em] uppercase text-white/80">Languages</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {["English", "Bangla", "Hindi"].map((lang) => (
+                  <span key={lang} className="px-3.5 py-1.5 rounded-full bg-white/15 text-sm font-semibold">
+                    {lang}
                   </span>
-                </div>
+                ))}
               </div>
             </div>
-          ))}
+          </Reveal>
         </div>
 
-        {/* Languages */}
-        <div
-          className="relative rounded-2xl overflow-hidden"
-          style={{
-            background: "linear-gradient(135deg, #0d1a2e, #0a1628)",
-            border: "1px solid #1a2e40",
-            boxShadow: "0 4px 24px #00000060, inset 0 1px 0 #ffffff08",
-            opacity: isVisible ? 1 : 0,
-            transition: "all 0.6s ease 700ms",
-          }}
-        >
-          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-500/30 to-transparent" />
-          <div className="px-6 py-4 flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2 mr-2">
-              <Languages size={15} className="text-cyan-400" />
-              <span className="text-sm font-medium text-gray-400">Languages</span>
-            </div>
-            {["English", "Bangla", "Hindi"].map((lang) => (
-              <span
-                key={lang}
-                className="px-3 py-1 rounded-full bg-cyan-500/8 border border-cyan-500/20 text-cyan-300 text-sm font-medium"
-              >
-                {lang}
-              </span>
-            ))}
-          </div>
+        {/* Right: scrolling timeline */}
+        <div ref={timelineRef} className="relative space-y-6">
+          <div className="absolute left-[15px] sm:left-[23px] top-2 bottom-2 w-[2px] bg-zinc-200 rounded-full" />
+          <motion.div
+            style={{ scaleY: lineScale }}
+            className="absolute left-[15px] sm:left-[23px] top-2 bottom-2 w-[2px] bg-primary rounded-full origin-top"
+          />
+          {experiences.map((exp, i) => (
+            <TimelineItem key={exp.company} exp={exp} i={i} />
+          ))}
         </div>
       </div>
-    </section>
+    </Section>
   )
 }

@@ -1,25 +1,30 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
-import { Mail, MapPin, Phone, Github, Linkedin, Send, ExternalLink } from "lucide-react"
+import { useState } from "react"
+import { motion } from "framer-motion"
+import { Mail, MapPin, Phone, Github, Linkedin, Send, ArrowUp, FileText } from "lucide-react"
+import { Eyebrow, Reveal, Section, SplitWords, Stagger, StaggerItem } from "./motion"
+import FlowLines from "./flow-lines"
+import { openResume } from "./resume"
+
+const contactInfo = [
+  { icon: Mail, label: "Email", value: "humairasultana059@gmail.com", link: "mailto:humairasultana059@gmail.com" },
+  { icon: Phone, label: "Phone", value: "+880 1601 422365", link: "tel:+8801601422365" },
+  { icon: MapPin, label: "Location", value: "Chattogram, Bangladesh", link: null },
+]
+
+const socials = [
+  { icon: Github, label: "GitHub", link: "https://github.com/humaira-sultana059" },
+  { icon: Linkedin, label: "LinkedIn", link: "https://www.linkedin.com/in/humaira-sultana-b8a8b5250/" },
+]
+
+const inputClass =
+  "w-full bg-white/5 border border-white/10 text-white placeholder-zinc-500 rounded-lg px-5 py-4 text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/15 transition-all duration-200"
 
 export default function Contact() {
-  const sectionRef = useRef(null)
-  const [isVisible, setIsVisible] = useState(false)
   const [formData, setFormData] = useState({ name: "", email: "", subject: "", message: "", honeypot: "" })
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitStatus, setSubmitStatus] = useState(null)
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) setIsVisible(true)
-      },
-      { threshold: 0.1 }
-    )
-    if (sectionRef.current) observer.observe(sectionRef.current)
-    return () => observer.disconnect()
-  }, [])
 
   const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value })
 
@@ -52,111 +57,78 @@ export default function Contact() {
     }
   }
 
-  const contactInfo = [
-    { icon: Mail, label: "Email", value: "humairasultana059@gmail.com", link: "mailto:humairasultana059@gmail.com" },
-    { icon: Phone, label: "Phone", value: "+880 1601 422365", link: "tel:+8801601422365" },
-    { icon: MapPin, label: "Location", value: "Chattogram, Bangladesh", link: null },
-  ]
-
-  const socials = [
-    { icon: Github, label: "GitHub", link: "https://github.com/humaira-sultana059" },
-    { icon: Linkedin, label: "LinkedIn", link: "https://www.linkedin.com/in/humaira-sultana-b8a8b5250/" },
-    { icon: ExternalLink, label: "Portfolio", link: "https://my-portfolio-ten-wine-ngeznkwzle.vercel.app/" },
-  ]
-
-  const inputClass =
-    "w-full bg-[#0d1526] border border-[#1a2e40] text-white placeholder-gray-600 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-cyan-500/60 focus:bg-[#0d1a2e] transition-all duration-200"
+  const backToTop = () => {
+    if (window.__lenis) window.__lenis.scrollTo(0, { duration: 1.6 })
+    else window.scrollTo({ top: 0, behavior: "smooth" })
+  }
 
   return (
-    <section
-      id="contact"
-      ref={sectionRef}
-      className="py-24 px-4 sm:px-6 lg:px-8 bg-[#0a0f1a] bg-grid relative overflow-hidden"
-    >
-      <div className="absolute top-1/4 left-1/4 w-80 h-80 bg-cyan-500/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 w-72 h-72 bg-violet-600/5 rounded-full blur-3xl pointer-events-none" />
+    <Section id="contact" tone="dark" shape="step" last className="z-10" style={{ marginTop: "calc(-100svh - var(--cut))" }}>
+      <FlowLines tone="dark" strength={0.8} />
 
-      <div className="container mx-auto max-w-5xl relative z-10">
-        {/* Header */}
-        <div className="text-center mb-16" style={{ opacity: isVisible ? 1 : 0, transition: "opacity 0.6s ease" }}>
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/5 text-cyan-400 text-sm font-medium mb-4">
-            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-            Let's Connect
-          </div>
-          <h2 className="text-4xl sm:text-5xl font-bold text-white mb-4">
-            Get In <span className="text-gradient-cyan">Touch</span>
-          </h2>
-          <p className="text-gray-400 max-w-lg mx-auto">
-            Available for freelance work and exciting projects. Let's build something great together.
+      <div className="relative mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-14">
+        <Eyebrow index="04">Contact</Eyebrow>
+        <h2 className="text-5xl sm:text-7xl lg:text-8xl font-bold tracking-tight leading-[1] max-w-4xl mb-6">
+          <SplitWords text="Let's build something great together" highlight={["great"]} />
+        </h2>
+        <Reveal delay={0.3}>
+          <p className="text-zinc-400 text-base sm:text-lg max-w-xl mb-16">
+            Available for freelance work and full-time opportunities. Tell me about your idea — I usually reply within a
+            day.
           </p>
-        </div>
+        </Reveal>
+      </div>
 
-        <div
-          className="grid lg:grid-cols-5 gap-6"
-          style={{
-            opacity: isVisible ? 1 : 0,
-            transform: isVisible ? "translateY(0)" : "translateY(30px)",
-            transition: "all 0.6s ease 0.2s",
-          }}
-        >
-          {/* Left sidebar */}
-          <div className="lg:col-span-2 space-y-4">
-            {/* Contact info */}
-            <div className="card-glow rounded-2xl p-5 space-y-4">
-              <h3 className="text-white font-semibold text-sm">Contact Details</h3>
-              {contactInfo.map(({ icon: Icon, label, value, link }) => (
-                <div key={label} className="flex items-start gap-3 group">
-                  <div className="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <Icon size={14} className="text-cyan-400" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-500">{label}</p>
-                    {link ? (
-                      <a href={link} className="text-sm text-gray-300 hover:text-cyan-300 transition-colors">
-                        {value}
-                      </a>
-                    ) : (
-                      <p className="text-sm text-gray-300">{value}</p>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Socials */}
-            <div className="card-glow rounded-2xl p-5">
-              <h3 className="text-white font-semibold text-sm mb-4">Find Me Online</h3>
-              <div className="flex gap-3">
-                {socials.map(({ icon: Icon, label, link }) => (
-                  <a
-                    key={label}
-                    href={link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={label}
-                    className="flex-1 flex flex-col items-center gap-1.5 py-3 rounded-xl bg-[#0d1526] border border-[#1a2e40] text-gray-400 hover:text-cyan-400 hover:border-cyan-500/40 transition-all duration-200"
+      <div className="relative mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-14">
+        <div className="grid lg:grid-cols-5 gap-5">
+          {/* Info */}
+          <Stagger className="lg:col-span-2 flex flex-col gap-4">
+            {contactInfo.map(({ icon: Icon, label, value, link }) => {
+              const Wrapper = link ? "a" : "div"
+              return (
+                <StaggerItem key={label}>
+                  <Wrapper
+                    {...(link ? { href: link } : {})}
+                    className="group flex items-center gap-4 rounded-xl bg-white/5 border border-white/10 p-5 hover:border-primary/50 hover:bg-white/[0.07] transition-colors duration-300"
                   >
-                    <Icon size={16} />
-                    <span className="text-xs">{label}</span>
-                  </a>
-                ))}
-              </div>
-            </div>
-
-            {/* Availability */}
-            <div className="card-glow rounded-2xl p-5 flex items-center gap-3">
-              <div className="w-3 h-3 rounded-full bg-green-400 animate-pulse flex-shrink-0" />
-              <div>
-                <p className="text-white text-sm font-medium">Available for Work</p>
-                <p className="text-gray-500 text-xs">Open to full time opportunities</p>
-              </div>
-            </div>
-          </div>
+                    <span className="w-12 h-12 rounded-lg bg-primary/15 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors duration-300">
+                      <Icon size={20} />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-xs uppercase tracking-wider text-zinc-500">{label}</span>
+                      <span className="block text-white font-medium truncate">{value}</span>
+                    </span>
+                  </Wrapper>
+                </StaggerItem>
+              )
+            })}
+            <StaggerItem className="flex gap-3">
+              {socials.map(({ icon: Icon, label, link }) => (
+                <a
+                  key={label}
+                  href={link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-outline-light rounded-lg flex-1"
+                >
+                  <Icon size={18} />
+                  {label}
+                </a>
+              ))}
+            </StaggerItem>
+            <StaggerItem>
+              <button onClick={openResume} className="btn btn-outline-light rounded-lg w-full">
+                <FileText size={17} /> View / download resume
+              </button>
+            </StaggerItem>
+          </Stagger>
 
           {/* Form */}
-          <div className="lg:col-span-3 card-glow rounded-2xl p-6">
-            <h3 className="text-white font-semibold mb-6">Send a Message</h3>
-            <form onSubmit={handleSubmit} className="space-y-4">
+          <Reveal delay={0.15} className="lg:col-span-3">
+            <form
+              onSubmit={handleSubmit}
+              className="rounded-xl bg-surface-dark-2 border border-white/10 p-6 sm:p-8 space-y-4"
+            >
               <input
                 type="text"
                 name="honeypot"
@@ -164,38 +136,16 @@ export default function Contact() {
                 onChange={handleChange}
                 className="hidden"
                 tabIndex="-1"
+                autoComplete="off"
               />
-
               <div className="grid sm:grid-cols-2 gap-4">
-                <input
-                  name="name"
-                  placeholder="Your Name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  required
-                  className={inputClass}
-                />
-                <input
-                  name="email"
-                  type="email"
-                  placeholder="Your Email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  required
-                  className={inputClass}
-                />
+                <input name="name" placeholder="Your name" value={formData.name} onChange={handleChange} required className={inputClass} />
+                <input name="email" type="email" placeholder="Your email" value={formData.email} onChange={handleChange} required className={inputClass} />
               </div>
-              <input
-                name="subject"
-                placeholder="Subject"
-                value={formData.subject}
-                onChange={handleChange}
-                required
-                className={inputClass}
-              />
+              <input name="subject" placeholder="Subject" value={formData.subject} onChange={handleChange} required className={inputClass} />
               <textarea
                 name="message"
-                placeholder="Your Message"
+                placeholder="Tell me about your project…"
                 rows={5}
                 value={formData.message}
                 onChange={handleChange}
@@ -204,28 +154,45 @@ export default function Contact() {
               />
 
               {submitStatus && (
-                <div
-                  className={`p-3 rounded-xl text-sm ${submitStatus.type === "success" ? "bg-green-500/10 border border-green-500/30 text-green-400" : "bg-red-500/10 border border-red-500/30 text-red-400"}`}
+                <motion.div
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className={`p-4 rounded-lg text-sm ${
+                    submitStatus.type === "success"
+                      ? "bg-emerald-500/10 border border-emerald-500/30 text-emerald-400"
+                      : "bg-red-500/10 border border-red-500/30 text-red-400"
+                  }`}
                 >
                   {submitStatus.message}
-                </div>
+                </motion.div>
               )}
 
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full flex items-center justify-center gap-2 py-3 px-6 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-600 text-white font-semibold text-sm hover:from-cyan-400 hover:to-violet-500 transition-all duration-300 shadow-lg shadow-cyan-500/20 hover:shadow-cyan-500/30 hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                className="btn btn-primary btn-flat rounded-lg group w-full py-4"
               >
-                <Send size={15} />
-                {isSubmitting ? "Sending..." : "Send Message"}
+                {isSubmitting ? "Sending…" : "Send message"}
+                <Send size={17} className="transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
               </button>
             </form>
-          </div>
+          </Reveal>
         </div>
 
         {/* Footer */}
-        <div className="mt-12 text-center text-sm text-gray-600">© 2026 Humaira Sultana.</div>
+        <footer className="mt-20 pt-8 pb-20 sm:pb-0 sm:pr-24 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-zinc-500">
+          <span>© 2026 Humaira Sultana. Crafted with care.</span>
+          <button
+            onClick={backToTop}
+            className="group inline-flex items-center gap-2 text-zinc-400 hover:text-white transition-colors"
+          >
+            Back to top
+            <span className="w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center group-hover:bg-primary group-hover:border-primary transition-colors">
+              <ArrowUp size={15} className="transition-transform group-hover:-translate-y-0.5" />
+            </span>
+          </button>
+        </footer>
       </div>
-    </section>
+    </Section>
   )
 }

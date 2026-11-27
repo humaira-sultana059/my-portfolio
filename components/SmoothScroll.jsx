@@ -6,8 +6,9 @@ import Lenis from "lenis"
 export default function SmoothScroll() {
   useEffect(() => {
     const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      // quick, light glide: each frame closes 14% of the remaining distance
+      lerp: 0.14,
+      wheelMultiplier: 1.1,
       smoothWheel: true,
     })
 

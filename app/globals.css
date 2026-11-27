@@ -1,40 +1,50 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/*
+  Palette
+  - Deep gray surfaces + white surfaces, alternating per section
+  - Warm brown as the single accent colour
+*/
 :root {
-  --background: #060b14;
-  --foreground: #e8f4f8;
-  --card: #0d1526;
-  --card-foreground: #e8f4f8;
-  --popover: #0d1526;
-  --popover-foreground: #e8f4f8;
-  --primary: #00d4ff;
-  --primary-foreground: #060b14;
-  --secondary: #0d1526;
-  --secondary-foreground: #e8f4f8;
-  --muted: #1a2a3a;
-  --muted-foreground: #7ba4b8;
-  --accent: #7c3aed;
-  --accent-foreground: #e8f4f8;
-  --destructive: #ff3333;
+  --page: #0b0b0d;
+  --surface-dark: #1c1c1f;
+  --surface-dark-2: #26262a;
+  --surface-light: #ffffff;
+  --surface-light-2: #f4f4f5;
+
+  --brand: #a0602f;
+  --brand-hover: #b8733d;
+  --brand-soft: #d6a06a;
+  --brand-deep: #2b1a10;
+
+  /* Buttons: deep crimson primary */
+  --rose: #a30029;
+  --rose-hover: #870022;
+
+  --background: var(--page);
+  --foreground: #fafafa;
+  --card: var(--surface-dark-2);
+  --card-foreground: #fafafa;
+  --popover: var(--surface-dark-2);
+  --popover-foreground: #fafafa;
+  --primary: var(--brand);
+  --primary-foreground: #ffffff;
+  --secondary: var(--surface-dark-2);
+  --secondary-foreground: #fafafa;
+  --muted: #2e2e33;
+  --muted-foreground: #a1a1aa;
+  --accent: var(--brand);
+  --accent-foreground: #ffffff;
+  --destructive: #ef4444;
   --destructive-foreground: #ffffff;
-  --border: #1a2e40;
-  --input: #0d1526;
-  --ring: #00d4ff;
-  --chart-1: #00d4ff;
-  --chart-2: #7c3aed;
-  --chart-3: #06b6d4;
-  --chart-4: #8b5cf6;
-  --chart-5: #22d3ee;
-  --radius: 0.5rem;
-  --sidebar: #0d1526;
-  --sidebar-foreground: #e8f4f8;
-  --sidebar-primary: #00d4ff;
-  --sidebar-primary-foreground: #060b14;
-  --sidebar-accent: #1a2a3a;
-  --sidebar-accent-foreground: #e8f4f8;
-  --sidebar-border: #1a2e40;
-  --sidebar-ring: #00d4ff;
+  --border: rgba(255, 255, 255, 0.1);
+  --input: var(--surface-dark-2);
+  --ring: var(--brand);
+  --radius: 0.75rem;
+
+  /* Depth of the skewed edge between sections */
+  --cut: clamp(44px, 8vw, 140px);
 }
 
 @theme inline {
@@ -46,6 +56,11 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--brand-hover);
+  --color-primary-soft: var(--brand-soft);
+  --color-primary-deep: var(--brand-deep);
+  --color-rose: var(--rose);
+  --color-rose-hover: var(--rose-hover);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -57,158 +72,242 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
+  --color-page: var(--page);
+  --color-surface-dark: var(--surface-dark);
+  --color-surface-dark-2: var(--surface-dark-2);
+  --color-surface-light: var(--surface-light);
+  --color-surface-light-2: var(--surface-light-2);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    background: var(--page);
+  }
   body {
-    @apply bg-background text-foreground;
-    background: #060b14;
+    background: var(--page);
+    color: var(--foreground);
+  }
+  ::selection {
+    background: var(--brand);
+    color: #fff;
   }
 }
 
 @layer utilities {
-  .animate-fade-in {
-    animation: fadeIn 0.8s ease-in-out forwards;
+  .text-outline {
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.16);
   }
 
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(30px); }
-    to { opacity: 1; transform: translateY(0); }
+  .mask-fade-x {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
   }
 
   .animate-spin-slow {
-    animation: spin 25s linear infinite;
+    animation: spin 14s linear infinite;
   }
 
-  .animate-spin-slow-reverse {
-    animation: spin-reverse 20s linear infinite;
+  .animate-marquee {
+    animation: marquee 40s linear infinite;
   }
-
-  @keyframes spin-reverse {
-    from { transform: rotate(360deg); }
-    to { transform: rotate(0deg); }
+  .animate-marquee-reverse {
+    animation: marquee 40s linear infinite reverse;
   }
-
-  .animate-float {
-    animation: float 6s ease-in-out infinite;
-  }
-
-  @keyframes float {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-15px); }
-  }
-
-  .animate-glow-pulse {
-    animation: glowPulse 3s ease-in-out infinite;
-  }
-
-  @keyframes glowPulse {
-    0%, 100% { box-shadow: 0 0 20px #00d4ff40, 0 0 40px #00d4ff20; }
-    50% { box-shadow: 0 0 40px #00d4ff80, 0 0 80px #00d4ff40; }
-  }
-
-  .text-gradient-cyan {
-    background: linear-gradient(135deg, #00d4ff, #7c3aed);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  .card-glow {
-    border: 1px solid #1a2e40;
-    background: linear-gradient(135deg, #0d1a2e, #0a1628);
-    box-shadow: 0 0 0 1px #00d4ff10, 0 4px 24px #00000080, inset 0 1px 0 #ffffff08;
-    transition: all 0.3s ease;
-  }
-
-  .card-glow:hover {
-    border-color: #00d4ff40;
-    box-shadow: 0 0 0 1px #00d4ff30, 0 8px 40px #00d4ff15, inset 0 1px 0 #ffffff10;
-  }
-
-  .border-animated {
-    position: relative;
-    border-radius: 16px;
-    overflow: hidden;
-  }
-
-  .border-animated::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 16px;
-    padding: 1px;
-    background: linear-gradient(135deg, #00d4ff, #7c3aed, #00d4ff);
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    background-size: 200% 200%;
-    animation: borderFlow 4s linear infinite;
-  }
-
-  @keyframes borderFlow {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-  }
-
-  .bg-grid {
-    background-image: 
-      linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px);
-    background-size: 50px 50px;
-  }
-
-  .noise-bg {
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  .marquee:hover .animate-marquee,
+  .marquee:hover .animate-marquee-reverse {
+    animation-play-state: paused;
   }
 }
 
-@keyframes pulse-slow {
-  0%, 100% { opacity: 0.4; transform: scale(1); }
-  50% { opacity: 0.7; transform: scale(1.05); }
+/* ------------------------------------------------------------------ */
+/* Buttons                                                             */
+/*   .btn-primary        rosy red, anywhere                            */
+/*   .btn-outline-light  white border — on deep gray sections          */
+/*   .btn-outline-dark   black border — on white sections              */
+/* ------------------------------------------------------------------ */
+/* In the components layer so utilities (hidden, w-full, flex-1…) can still override */
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    padding: 0.8rem 1.5rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    border: 1.5px solid transparent;
+    transition: background-color 0.3s, color 0.3s, border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+  }
+  .btn:hover {
+    transform: translateY(-2px);
+  }
+  .btn:focus-visible {
+    outline: 2px solid var(--rose);
+    outline-offset: 3px;
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .btn-sm {
+    padding: 0.55rem 1.1rem;
+    font-size: 0.82rem;
+  }
+  .btn-primary {
+    background: var(--rose);
+    color: #fff;
+    box-shadow: 0 10px 28px -12px rgba(163, 0, 41, 0.7);
+  }
+  .btn-primary:hover {
+    background: var(--rose-hover);
+    box-shadow: 0 16px 36px -12px rgba(163, 0, 41, 0.75);
+  }
+  /* Softer shadow for red buttons that sit inside cards (e.g. the contact form) */
+  .btn-flat,
+  .btn-flat:hover {
+    box-shadow: 0 4px 10px -6px rgba(163, 0, 41, 0.45);
+  }
+  .btn-outline-light {
+    border-color: rgba(255, 255, 255, 0.85);
+    color: #fff;
+  }
+  .btn-outline-light:hover {
+    background: #fff;
+    color: #18181b;
+  }
+  .btn-outline-dark {
+    border-color: #18181b;
+    color: #18181b;
+  }
+  .btn-outline-dark:hover {
+    background: #18181b;
+    color: #fff;
+  }
 }
 
-.animate-pulse-slow {
-  animation: pulse-slow 8s ease-in-out infinite;
+/* ------------------------------------------------------------------ */
+/* Calm background motion (components/flow-lines.jsx, hero arch)       */
+/* ------------------------------------------------------------------ */
+.flow-line {
+  animation: flow-drift var(--dur, 30s) linear infinite;
+}
+@keyframes flow-drift {
+  to { transform: translateX(var(--shift, -480px)); }
+}
+.arch-breathe {
+  animation: arch-breathe 7s ease-in-out infinite;
+}
+@keyframes arch-breathe {
+  0%, 100% { transform: scale(1); opacity: var(--o, 0.35); }
+  50% { transform: scale(1.025); opacity: calc(var(--o, 0.35) * 0.45); }
 }
 
-@keyframes slide-up {
-  from { opacity: 0; transform: translateY(40px); }
-  to { opacity: 1; transform: translateY(0); }
+/* AI robot antenna light (components/robot.jsx) */
+.robot-antenna {
+  animation: robot-antenna 1.8s ease-in-out infinite;
+}
+@keyframes robot-antenna {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; filter: drop-shadow(0 0 6px #e3204f); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .robot-antenna { animation: none; }
 }
 
-.animate-slide-up {
-  animation: slide-up 0.7s ease-out forwards;
+/* Custom brown-circle cursor (components/cursor.jsx) — only on mouse devices */
+html.custom-cursor,
+html.custom-cursor * {
+  cursor: none !important;
+}
+html.custom-cursor input,
+html.custom-cursor textarea {
+  cursor: text !important;
 }
 
-@keyframes shimmer {
-  0% { background-position: -200% center; }
-  100% { background-position: 200% center; }
+/* ------------------------------------------------------------------ */
+/* Skills solar system (components/skills.jsx)                         */
+/* ------------------------------------------------------------------ */
+
+.orbit-spin {
+  animation: orbit-spin var(--dur, 40s) linear infinite;
+}
+.orbit-counter {
+  animation: orbit-spin var(--dur, 40s) linear infinite reverse;
+}
+.orbit-paused .orbit-spin,
+.orbit-paused .orbit-counter {
+  animation-play-state: paused;
+}
+@keyframes orbit-spin {
+  to { transform: rotate(360deg); }
 }
 
-.animate-shimmer {
-  background: linear-gradient(90deg, transparent 0%, #00d4ff30 50%, transparent 100%);
-  background-size: 200% auto;
-  animation: shimmer 3s linear infinite;
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-spin-slow,
+  .animate-marquee,
+  .animate-marquee-reverse,
+  .orbit-spin,
+  .orbit-counter,
+  .flow-line,
+  .arch-breathe {
+    animation: none;
+  }
+}
+
+
+/* Navbar jelly drops (components/nav-jelly.jsx): swell at the edge, stretch, let go, fall */
+@keyframes nav-drip {
+  0% { transform: translateY(0) scale(0.2); }
+  35% { transform: translateY(4px) scale(1, 1.15); }
+  55% { transform: translateY(12px) scale(0.92, 1.3); }
+  68% { transform: translateY(26px) scale(0.85, 1.15); }
+  100% { transform: translateY(240px) scale(0.6, 0.75); }
+}
+.nav-drop {
+  animation-name: nav-drip;
+  animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.6);
+  animation-fill-mode: forwards;
+}
+
+/* Code background (components/code-background.jsx) */
+@keyframes code-drift {
+  from { transform: translateY(0); }
+  to { transform: translateY(-50%); }
+}
+.code-drift {
+  animation: code-drift linear infinite;
+  will-change: transform;
+}
+@keyframes code-caret {
+  50% { opacity: 0; }
+}
+.code-caret {
+  animation: code-caret 1s steps(1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .code-drift,
+  .code-caret { animation: none; }
 }

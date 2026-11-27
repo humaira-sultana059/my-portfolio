@@ -1,26 +1,36 @@
 import Hero from "@/components/hero"
-import About from "@/components/about"
 import Skills from "@/components/skills"
 import Experience from "@/components/experience"
 import Projects from "@/components/projects"
 import Contact from "@/components/contact"
+import Together from "@/components/together"
 import Navigation from "@/components/navigation"
-import AnimatedBackground from "@/components/AnimatedBackground"
 import SmoothScroll from "@/components/SmoothScroll"
+import CustomCursor from "@/components/cursor"
+import AIRobot from "@/components/robot"
+import ResumeModal from "@/components/resume"
+import Assistant from "@/components/assistant"
+import { MotionProvider, ScrollProgress } from "@/components/motion"
 
+// Section tones alternate: Hero (dark) → Skills (light) → Projects (dark) → Experience (light) → Together (video) → Contact (dark)
 export default function Home() {
   return (
-    <main className="min-h-screen">
-      <SmoothScroll />
-      <Navigation />
-      <Hero />
-      {/* ✅ Animated Background Layer */}
-      {/* <AnimatedBackground /> */}
-      <Skills />
-      <Projects />
-      {/* <About /> */}
-      <Experience />
-      <Contact />
-    </main>
+    <MotionProvider>
+      <main className="min-h-screen pb-3">
+        <SmoothScroll />
+        <ScrollProgress />
+        <CustomCursor />
+        <Navigation />
+        <AIRobot />
+        <ResumeModal />
+        <Assistant />
+        <Hero />
+        <Skills />
+        <Projects />
+        <Experience />
+        <Together />
+        <Contact />
+      </main>
+    </MotionProvider>
   )
 }

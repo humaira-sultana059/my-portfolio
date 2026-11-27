@@ -1,9 +1,14 @@
 import { GeistSans } from "geist/font/sans"
 import { GeistMono } from "geist/font/mono"
+import { Comfortaa } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import "./globals.css"
 import { Suspense } from "react"
 import PageLoader from "@/components/PageLoader"
+
+
+// Rounded geometric font for the hero name: its "a" is a circle with a stem, like the video "a"
+const nameFont = Comfortaa({ subsets: ["latin"], weight: ["700"], variable: "--font-name", display: "swap" })
 
 export const metadata = {
   title: "Humaira Sultana - AI-Powered Full Stack Engineer",
@@ -11,11 +16,6 @@ export const metadata = {
     "Portfolio of Humaira Sultana - AI-Powered Full Stack Engineer building scalable web & mobile solutions with React, Next.js, React Native, Node.js and AWS.",
   keywords: "Full Stack Developer, AI Engineer, React, Next.js, React Native, Node.js, MongoDB, AWS, Docker",
   authors: [{ name: "Humaira Sultana" }],
-  icons: {
-    icon: "/favicon.png",
-    shortcut: "/favicon.png",
-    apple: "/favicon.png",
-  },
   openGraph: {
     title: "Humaira Sultana - AI-Powered Full Stack Engineer",
     description: "Explore my portfolio showcasing scalable full-stack web & mobile applications with AI integration.",
@@ -27,7 +27,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} scroll-smooth`}>
+    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} ${nameFont.variable} scroll-smooth`}>
       <head>
         <link
           rel="stylesheet"
@@ -37,11 +37,9 @@ export default function RootLayout({ children }) {
           referrerPolicy="no-referrer"
         />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#060b14" />
-        <link rel="icon" href="/favicon.png" type="image/png" />
-        <link rel="shortcut icon" href="/favicon.png" type="image/png" />
+        <meta name="theme-color" content="#0b0b0d" />
       </head>
-      <body className="font-sans antialiased" style={{ background: '#060b14', color: '#e8f4f8' }}>
+      <body className="font-sans antialiased bg-page text-white">
         <PageLoader />
         <Suspense fallback={null}>
           {children}

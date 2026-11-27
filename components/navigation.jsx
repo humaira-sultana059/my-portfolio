@@ -1,45 +1,48 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { Menu, X } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import { AnimatePresence, motion } from "framer-motion"
+import { Menu, X, ArrowUpRight } from "lucide-react"
+import { EASE } from "./motion"
+import NavJelly from "./nav-jelly"
+
+const navLinks = [
+  { href: "#home", label: "Home" },
+  { href: "#skills", label: "Skills" },
+  { href: "#projects", label: "Projects" },
+  { href: "#experience", label: "Experience" },
+  { href: "#contact", label: "Contact" },
+]
 
 export default function Navigation() {
-  const [isScrolled, setIsScrolled] = useState(false)
+  const [hidden, setHidden] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [active, setActive] = useState("#home")
+  const lastY = useRef(0)
 
   useEffect(() => {
-    const sectionIds = navLinks.map((l) => l.href.replace("#", ""))
+    const ids = navLinks.map((l) => l.href.slice(1))
 
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50)
+      const y = window.scrollY
+      // Hide while scrolling down, reveal when scrolling up
+      setHidden(y > 300 && y > lastY.current + 4)
+      if (y < lastY.current - 4 || y < 300) setHidden(false)
+      lastY.current = y
 
-      // Find which section is currently in view
-      const scrollY = window.scrollY + 80 // offset for navbar height
+      const probe = y + window.innerHeight * 0.35
       let current = "#home"
-
-      for (const id of sectionIds) {
+      for (const id of ids) {
         const el = document.getElementById(id)
-        if (el && el.offsetTop <= scrollY) {
-          current = `#${id}`
-        }
+        if (el && el.offsetTop <= probe) current = `#${id}`
       }
-
       setActive(current)
     }
 
     window.addEventListener("scroll", handleScroll, { passive: true })
-    handleScroll() // run once on mount to set initial active
+    handleScroll()
     return () => window.removeEventListener("scroll", handleScroll)
   }, [])
-
-  const navLinks = [
-    { href: "#home", label: "Home" },
-    { href: "#skills", label: "Skills" },
-    { href: "#projects", label: "Projects" },
-    { href: "#experience", label: "Experience" },
-    { href: "#contact", label: "Contact" },
-  ]
 
   const handleNav = (href) => {
     setActive(href)
@@ -47,102 +50,125 @@ export default function Navigation() {
     const el = document.querySelector(href)
     if (!el) return
     if (window.__lenis) {
-      window.__lenis.scrollTo(el, { offset: -64, duration: 1.2 })
+      window.__lenis.scrollTo(el, { offset: href === "#home" ? -12 : -24, duration: 1.4 })
     } else {
       el.scrollIntoView({ behavior: "smooth" })
     }
   }
 
+  // The navbar is always glassy; it only drips while the hero is in view
+  const dripping = active === "#home" && !isMobileMenuOpen
+
   return (
-    <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled || isMobileMenuOpen
-          ? "backdrop-blur-xl bg-[#060b14]/80 shadow-lg border-b border-cyan-500/10"
-          : "bg-transparent"
-      }`}
+    <motion.header
+      initial={{ y: -100, opacity: 0 }}
+      animate={{ y: hidden && !isMobileMenuOpen ? -110 : 0, opacity: 1 }}
+      transition={{ duration: 0.6, ease: EASE }}
+      className="fixed top-4 sm:top-6 inset-x-0 z-50 px-4 sm:px-6"
     >
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <button onClick={() => handleNav("#home")} className="flex items-center gap-3 group">
-            {/* Logo image from public folder */}
-            <div className="relative flex-shrink-0">
-              <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-cyan-500 to-violet-600 opacity-10 blur-md group-hover:opacity-20 transition-opacity duration-300" />
-              <img
-                src="/logo.png"
-                alt="Humaira Sultana Logo"
-                className="relative z-10 w-30 h-auto rounded-xl object-contain"
-              />
-            </div>
+      <nav
+        className={`relative mx-auto max-w-4xl rounded-full pl-6 pr-2.5 py-3 flex items-center justify-between gap-2 transition-colors duration-500 ${
+          "border border-transparent"
+        }`}
+      >
+        <NavJelly drips={dripping} />
+
+        {/* Text logo */}
+        <button onClick={() => handleNav("#home")} aria-label="Humaira — back to top" className="relative z-10 group flex items-baseline gap-1 leading-none">
+          <span className={`text-lg font-bold tracking-tight transition-colors text-white`}>humaira</span>
+          <span className="w-1.5 h-1.5 rounded-full bg-rose self-center" />
+        </button>
+
+        {/* Desktop links */}
+        <ul className="relative z-10 hidden md:flex items-center gap-1">
+          {navLinks.map(({ href, label }) => (
+            <li key={href}>
+              <button
+                onClick={() => handleNav(href)}
+                className={`relative px-4 py-2 rounded-full text-sm font-medium transition-colors duration-300 ${
+                  active === href ? "text-white" : "text-zinc-200 hover:text-white"
+                }`}
+              >
+                {active === href && (
+                  <motion.span
+                    layoutId="nav-pill"
+                    className="absolute inset-0 rounded-full bg-primary"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  />
+                )}
+                <span className="relative z-10">{label}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        <div className="relative z-10 flex items-center gap-2">
+          <button onClick={() => handleNav("#contact")} className="hidden sm:inline-flex btn btn-primary btn-sm group">
+            Hire Me
+            <ArrowUpRight size={15} className="transition-transform duration-300 group-hover:rotate-45" />
           </button>
-
-          {/* Desktop nav */}
-          <div className="hidden md:flex items-center gap-1 bg-[#0d1526]/80 border border-[#1a2e40] backdrop-blur-md rounded-full px-2 py-1.5">
-            {navLinks.map(({ href, label }) => (
-              <button
-                key={href}
-                onClick={() => handleNav(href)}
-                className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200 ${
-                  active === href
-                    ? "bg-gradient-to-r from-cyan-500/20 to-violet-600/20 text-cyan-300 border border-cyan-500/30"
-                    : "text-gray-400 hover:text-white"
-                }`}
+          <button
+            onClick={() => setIsMobileMenuOpen((o) => !o)}
+            aria-label="Toggle menu"
+            aria-expanded={isMobileMenuOpen}
+            className="md:hidden w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center"
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={isMobileMenuOpen ? "x" : "menu"}
+                initial={{ rotate: -90, opacity: 0 }}
+                animate={{ rotate: 0, opacity: 1 }}
+                exit={{ rotate: 90, opacity: 0 }}
+                transition={{ duration: 0.2 }}
               >
-                {label}
-              </button>
-            ))}
-          </div>
-
-          {/* CTA + mobile */}
-          <div className="flex items-center gap-3">
-            <a
-              href="#contact"
-              className="hidden sm:block px-4 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-sm font-medium hover:bg-cyan-500/20 transition-all duration-200"
-            >
-              Hire Me
-            </a>
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              aria-label="Toggle menu"
-              className="md:hidden relative w-9 h-9 flex items-center justify-center rounded-lg transition-all duration-200"
-              style={{
-                background: isMobileMenuOpen
-                  ? "linear-gradient(135deg, rgba(0,212,255,0.15), rgba(124,58,237,0.15))"
-                  : "linear-gradient(135deg, rgba(0,212,255,0.08), rgba(124,58,237,0.08))",
-                border: isMobileMenuOpen
-                  ? "1px solid rgba(0,212,255,0.6)"
-                  : "1px solid rgba(0,212,255,0.3)",
-                boxShadow: isMobileMenuOpen
-                  ? "0 0 12px rgba(0,212,255,0.25), inset 0 1px 0 rgba(255,255,255,0.08)"
-                  : "0 0 6px rgba(0,212,255,0.1), inset 0 1px 0 rgba(255,255,255,0.05)",
-              }}
-            >
-              {isMobileMenuOpen
-                ? <X size={17} className="text-cyan-300" />
-                : <Menu size={17} className="text-cyan-300" />}
-            </button>
-          </div>
+                {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+              </motion.span>
+            </AnimatePresence>
+          </button>
         </div>
+      </nav>
 
-        {/* Mobile menu */}
+      {/* Mobile menu */}
+      <AnimatePresence>
         {isMobileMenuOpen && (
-          <div className="md:hidden py-4 border-t border-[#1a2e40] space-y-1">
-            {navLinks.map(({ href, label }) => (
-              <button
+          <motion.div
+            initial={{ opacity: 0, y: -16, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -16, scale: 0.97 }}
+            transition={{ duration: 0.35, ease: EASE }}
+            className="md:hidden relative mx-auto max-w-4xl mt-3 rounded-[2rem] bg-[#0b0b0d]/60 backdrop-blur-xl border border-white/30 shadow-[0_18px_40px_-10px_rgba(0,0,0,0.6)] p-3 origin-top overflow-hidden"
+          >
+            {/* same glass bubble as the bar: soft sheen + inner glow */}
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-0 rounded-[2rem]"
+              style={{
+                background: "linear-gradient(180deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 40%)",
+                boxShadow: "inset 0 1px 1px rgba(255,255,255,0.35), inset 0 -10px 20px rgba(255,255,255,0.04)",
+              }}
+            />
+            {navLinks.map(({ href, label }, i) => (
+              <motion.button
                 key={href}
+                initial={{ opacity: 0, x: -12 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.05 * i, duration: 0.3 }}
                 onClick={() => handleNav(href)}
-                className={`w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
-                  active === href
-                    ? "bg-cyan-500/10 text-cyan-300 border border-cyan-500/20"
-                    : "text-gray-400 hover:text-white hover:bg-white/5"
+                className={`relative w-full text-left px-5 py-3 rounded-full text-base font-medium transition-colors ${
+                  active === href ? "bg-primary text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.3)]" : "text-zinc-200 hover:bg-white/10"
                 }`}
               >
                 {label}
-              </button>
+              </motion.button>
             ))}
-          </div>
+            <div className="relative mt-2 pt-3 border-t border-white/15">
+              <button onClick={() => handleNav("#contact")} className="btn btn-primary btn-sm w-full">
+                Hire Me
+              </button>
+            </div>
+          </motion.div>
         )}
-      </div>
-    </nav>
+      </AnimatePresence>
+    </motion.header>
   )
 }
