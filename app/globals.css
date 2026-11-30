@@ -502,3 +502,20 @@ html.lenis body {
 .lenis.lenis-stopped {
   overflow: clip;
 }
+
+/* Testimonials (components/testimonials.jsx): soft glows drifting slowly (transform only = cheap) */
+.testi-glow {
+  animation: testi-drift 16s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.testi-glow-b {
+  animation-duration: 19s;
+  animation-direction: alternate-reverse;
+}
+@keyframes testi-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(8%, -6%, 0) scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .testi-glow { animation: none; }
+}

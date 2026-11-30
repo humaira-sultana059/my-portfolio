@@ -420,82 +420,52 @@ function ShowcaseRoom({ onOpen, onImage }) {
 /* -------------------------------------------------------------------------- */
 
 function MobileList({ onOpen, onImage }) {
-  // Phones: the section pins while you scroll down normally; each stretch of vertical scroll
-  // slides the next project in from the right, one project on screen at a time (like desktop).
-  const pinRef = useRef(null)
-  const [current, setCurrent] = useState(0)
-  const { scrollYProgress } = useScroll({ target: pinRef, offset: ["start start", "end end"] })
-  useMotionValueEvent(scrollYProgress, "change", (p) => setCurrent(clamp(Math.floor(p * N), 0, N - 1)))
-
-  const jumpTo = (i) => {
-    const el = pinRef.current
-    if (!el) return
-    const top = el.getBoundingClientRect().top + window.scrollY
-    const y = top + ((i + 0.5) / N) * (el.offsetHeight - window.innerHeight)
-    if (window.__lenis) window.__lenis.scrollTo(y, { duration: 1 })
-    else window.scrollTo({ top: y, behavior: "smooth" })
-  }
-
+  // Phones: a plain vertical list with normal (native) scrolling — the smoothest on touch screens.
+  // Each project rises from below and fades in as it comes into view: first its image, then its
+  // details box.
   return (
-    <div ref={pinRef} className="relative" style={{ height: `${N * 100}svh` }}>
-      <div className="sticky top-0 h-[100svh] overflow-hidden">
-        <motion.div
-          className="flex h-full"
-          style={{ width: `${N * 100}vw` }}
-          animate={{ x: `${-current * 100}vw` }}
-          transition={{ duration: 0.75, ease: EASE }}
-        >
-          {projects.map((project, i) => {
-            const { name, sub } = splitTitle(project.title)
-            const active = i === current
-            return (
-              <article key={project.title} className="w-screen h-full shrink-0 px-5 pt-24 pb-16 flex flex-col justify-center">
-                <motion.div
-                  initial={false}
-                  animate={{ opacity: active ? 1 : 0.25, scale: active ? 1 : 0.92 }}
-                  transition={{ duration: 0.6, ease: EASE }}
-                >
-                  <p className="font-mono text-sm text-white/70 mb-2">
-                    {pad(i + 1)} / {pad(N)}
-                  </p>
-                  <div className="pt-3 pb-1">
-                    <ProjectCard project={project} onClick={(e) => onOpen(i, { x: e.clientX, y: e.clientY })} />
-                  </div>
-                  <div className="detail-box relative mt-4 rounded-2xl p-4" style={TEXT_SHADOW}>
-                  <p className="text-[11px] uppercase tracking-[0.25em] text-[#f0b98a]">{project.category}</p>
-                  <h3 className="mt-2 text-3xl font-bold tracking-tight text-white">{name}</h3>
-                  {sub && <p className="font-medium text-lg text-zinc-100">{sub}</p>}
-                  <p className="mt-3 text-sm text-zinc-200 leading-relaxed line-clamp-3">{project.description}</p>
-                  <div className="mt-5 flex flex-wrap gap-3">
-                    <button onClick={(e) => onOpen(i, { x: e.clientX, y: e.clientY })} className="btn btn-primary btn-sm">
-                      Case study <ArrowUpRight size={15} />
-                    </button>
-                    <button onClick={() => onImage(project, 0)} className="btn btn-outline-light btn-sm">
-                      <ImageIcon size={14} /> Images
-                    </button>
-                  </div>
-                  </div>
-                </motion.div>
-              </article>
-            )
-          })}
-        </motion.div>
-
-        {/* position dots */}
-        <div className="absolute inset-x-0 bottom-6 px-5 flex items-center gap-4">
-          <div className="flex gap-2">
-            {projects.map((p, i) => (
-              <button
-                key={p.title}
-                onClick={() => jumpTo(i)}
-                aria-label={`Go to project ${i + 1}`}
-                className={`h-1.5 rounded-full transition-all duration-300 ${i === current ? "w-6 bg-white" : "w-1.5 bg-white/40"}`}
-              />
-            ))}
-          </div>
-          <span className="text-xs uppercase tracking-[0.2em] text-white/70">Scroll ↓</span>
-        </div>
-      </div>
+    <div className="relative px-5 pt-6 pb-10 space-y-16">
+      {projects.map((project, i) => {
+        const { name, sub } = splitTitle(project.title)
+        return (
+          <article key={project.title}>
+            <motion.div
+              initial={{ opacity: 0, y: 70 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.8, ease: EASE }}
+            >
+              <p className="font-mono text-sm text-white/70 mb-2">
+                {pad(i + 1)} / {pad(N)}
+              </p>
+              <div className="pt-3 pb-1">
+                <ProjectCard project={project} onClick={(e) => onOpen(i, { x: e.clientX, y: e.clientY })} />
+              </div>
+            </motion.div>
+            <motion.div
+              initial={{ opacity: 0, y: 50 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.8, ease: EASE, delay: 0.1 }}
+              className="detail-box relative mt-4 rounded-2xl p-4"
+              style={TEXT_SHADOW}
+            >
+              <p className="text-[11px] uppercase tracking-[0.25em] text-[#f0b98a]">{project.category}</p>
+              <h3 className="mt-2 text-3xl font-bold tracking-tight text-white">{name}</h3>
+              {sub && <p className="font-medium text-lg text-zinc-100">{sub}</p>}
+              <p className="mt-3 text-sm text-zinc-200 leading-relaxed line-clamp-3">{project.description}</p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <button onClick={(e) => onOpen(i, { x: e.clientX, y: e.clientY })} className="btn btn-primary btn-sm">
+                  Case study <ArrowUpRight size={15} />
+                </button>
+                <button onClick={() => onImage(project, 0)} className="btn btn-outline-light btn-sm">
+                  <ImageIcon size={14} /> Images
+                </button>
+              </div>
+            </motion.div>
+          </article>
+        )
+      })}
     </div>
   )
 }

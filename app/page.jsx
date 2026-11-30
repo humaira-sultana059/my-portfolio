@@ -4,6 +4,7 @@ import Experience from "@/components/experience"
 import Projects from "@/components/projects"
 import Contact from "@/components/contact"
 import Together from "@/components/together"
+import Testimonials from "@/components/testimonials"
 import Navigation from "@/components/navigation"
 import SmoothScroll from "@/components/SmoothScroll"
 import CustomCursor from "@/components/cursor"
@@ -12,7 +13,7 @@ import ResumeModal from "@/components/resume"
 import Assistant from "@/components/assistant"
 import { MotionProvider, ScrollProgress } from "@/components/motion"
 
-// Section tones alternate: Hero (dark) → Skills (light) → Projects (dark) → Experience (light) → Together (video) → Contact (dark)
+// Section tones alternate: Hero (dark) → Skills (light) → Projects (dark) → Experience (light) → Testimonials (dark) → Together (video) → Contact (dark)
 export default function Home() {
   return (
     <MotionProvider>
@@ -28,6 +29,7 @@ export default function Home() {
         <Skills />
         <Projects />
         <Experience />
+        <Testimonials />
         <Together />
         <Contact />
       </main>

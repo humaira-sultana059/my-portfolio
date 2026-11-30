@@ -7,10 +7,11 @@ import {
   useScroll,
   useTransform,
 } from "framer-motion"
-import { ArrowUpRight, Globe, Smartphone, LayoutDashboard, Layers } from "lucide-react"
+import { ArrowDown, ArrowUpRight, Globe, Smartphone, LayoutDashboard, Layers } from "lucide-react"
 import { Counter, EASE, useAppReady, useMediaQuery } from "./motion"
 import RibbonWater from "./ribbon-water"
 import Earth from "./earth"
+import { testimonials } from "./testimonials"
 
 // Rotating ending of "Full Stack Engineer — crafting …"
 const crafts = ["web apps", "mobile apps", "AI products", "real-time systems"]
@@ -22,24 +23,28 @@ const stats = [
 ]
 
 // What she builds and does, shown in the glass card over the photo
-const quotes = [
-  "I build fast, modern web apps with Next.js, React and Node.js — clean interfaces backed by solid REST APIs.",
-  "I ship cross-platform mobile apps for Android & iOS with React Native — real-time chat, video calls, payments and smooth animations.",
-  "I design and build dashboards and SaaS platforms — multi-role access, analytics and automation that help teams run their business.",
-]
+const toTestimonials = () => {
+  const el = document.querySelector("#testimonials")
+  if (!el) return
+  if (window.__lenis) window.__lenis.scrollTo(el, { offset: 0, duration: 1.6 })
+  else el.scrollIntoView({ behavior: "smooth" })
+}
 
+/** Quote box: short compliments from CEOs, rotating; click it to jump to the Testimonials section. */
 function QuoteCard({ ready }) {
   const [i, setI] = useState(0)
   useEffect(() => {
-    const t = setInterval(() => setI((v) => (v + 1) % quotes.length), 8000)
+    const t = setInterval(() => setI((v) => (v + 1) % testimonials.length), 8000)
     return () => clearInterval(t)
   }, [])
+  const q = testimonials[i]
   return (
     <motion.figure
       initial={{ opacity: 0, y: 30 }}
       animate={ready ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 1, ease: EASE, delay: 1.2 }}
-      className="relative w-full sm:max-w-[440px] lg:max-w-[500px] rounded-2xl bg-black/60 md:bg-black/45 md:backdrop-blur-[3px] border border-white/15 pl-16 pr-5 py-4 shadow-[0_30px_60px_-25px_rgba(0,0,0,0.5)] text-left"
+      onClick={toTestimonials}
+      className="group relative w-full sm:max-w-[440px] lg:max-w-[500px] rounded-2xl bg-black/60 md:bg-black/45 md:backdrop-blur-[3px] border border-white/15 hover:border-white/30 transition-colors pl-16 pr-5 py-4 shadow-[0_30px_60px_-25px_rgba(0,0,0,0.5)] text-left cursor-pointer"
     >
       {/* quotation mark badge */}
       <span aria-hidden className="absolute top-4 left-4 w-9 h-9 rounded-full bg-rose flex items-center justify-center shadow-lg shadow-black/30">
@@ -47,35 +52,45 @@ function QuoteCard({ ready }) {
           <path d="M9.6 6C6.5 7.3 4.5 10 4.5 13.4V18h6v-6H7.6c.2-2 1.4-3.6 3.2-4.4L9.6 6Zm9 0c-3.1 1.3-5.1 4-5.1 7.4V18h6v-6h-2.9c.2-2 1.4-3.6 3.2-4.4L18.6 6Z" />
         </svg>
       </span>
-      <div className="relative min-h-[3.4rem] sm:min-h-[2.8rem]">
-        <AnimatePresence mode="wait">
-          <motion.blockquote
-            key={i}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.45 }}
-            className="text-[13px] sm:text-sm leading-snug text-white"
-          >
-            {quotes[i]}
-          </motion.blockquote>
-        </AnimatePresence>
-      </div>
-      <figcaption className="mt-2.5 flex items-center justify-between gap-3">
-        <span className="text-xs text-zinc-300">
-          <span className="font-semibold text-white">Humaira</span> · Software Engineer
-        </span>
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={i}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.45 }}
+        >
+          <blockquote className="min-h-[3.4rem] sm:min-h-[2.8rem] text-[13px] sm:text-sm leading-snug text-white">&ldquo;{q.card}&rdquo;</blockquote>
+          <p className="mt-2.5 pr-12 text-xs text-zinc-300">
+            <span className="font-semibold text-white">{q.name}</span> · {q.role}, {q.company}
+          </p>
+        </motion.div>
+      </AnimatePresence>
+      <div className="mt-2 flex items-center justify-between gap-3">
+        <button
+          onClick={(e) => {
+            e.stopPropagation()
+            toTestimonials()
+          }}
+          className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.15em] text-[#f0b98a] hover:text-white transition-colors"
+        >
+          Read testimonials
+          <ArrowDown size={13} className="transition-transform duration-300 group-hover:translate-y-0.5" />
+        </button>
         <span className="flex gap-1.5">
-          {quotes.map((_, k) => (
+          {testimonials.map((t, k) => (
             <button
-              key={k}
-              onClick={() => setI(k)}
-              aria-label={`Quote ${k + 1}`}
+              key={t.name}
+              onClick={(e) => {
+                e.stopPropagation()
+                setI(k)
+              }}
+              aria-label={`Testimonial ${k + 1}`}
               className={`h-1.5 rounded-full transition-all duration-300 ${k === i ? "w-5 bg-primary-soft" : "w-1.5 bg-white/35 hover:bg-white/60"}`}
             />
           ))}
         </span>
-      </figcaption>
+      </div>
     </motion.figure>
   )
 }

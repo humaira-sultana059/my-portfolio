@@ -67,7 +67,7 @@ export default function Contact() {
       <FlowLines tone="dark" strength={0.8} />
 
       <div className="relative mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-14">
-        <Eyebrow index="04">Contact</Eyebrow>
+        <Eyebrow index="05">Contact</Eyebrow>
         <h2 className="text-5xl sm:text-7xl lg:text-8xl font-bold tracking-tight leading-[1] max-w-4xl mb-6">
           <SplitWords text="Let's build something great together" highlight={["great"]} />
         </h2>

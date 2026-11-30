@@ -20,7 +20,7 @@ const rightLinks = [
   { href: "#projects", label: "Projects", icon: PiFoldersFill },
   { href: "#experience", label: "Experience", icon: PiBriefcaseFill },
 ]
-const SECTIONS = ["home", "skills", "projects", "experience", "contact"]
+const SECTIONS = ["home", "skills", "projects", "experience", "testimonials", "contact"]
 
 function Label({ children }) {
   return (
