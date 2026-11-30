@@ -6,18 +6,18 @@ import { Layers, Bot, ServerCog, Paintbrush2, Rocket, ArrowRight } from "lucide-
 import { EASE, Eyebrow, Reveal, Section, SplitWords, Stagger, StaggerItem } from "./motion"
 
 const techStack = [
-  { name: "JavaScript", img: "/javascript.png", category: "Language", ring: 0 },
-  { name: "TypeScript", img: "/typescript.png", category: "Language", ring: 0 },
-  { name: "React JS", img: "/react.png", category: "Frontend", ring: 0 },
-  { name: "Next JS", img: "/nextjs.png", category: "Frontend", ring: 1, solid: true }, // light-grey PNG → render black
-  { name: "React Native", img: "/react.png", category: "Mobile", ring: 1 },
-  { name: "Tailwind CSS", img: "/tailwind.png", category: "Styling", ring: 1 },
-  { name: "Node JS", img: "/nodejs.png", category: "Backend", ring: 1 },
-  { name: "MongoDB", img: "/mongodb.png", category: "Database", ring: 2 },
-  { name: "AWS", img: "/aws.png", category: "Cloud", ring: 2 },
-  { name: "Docker", img: "/docker.png", category: "DevOps", ring: 2 },
-  { name: "Firebase", img: "/firebase.png", category: "Backend", ring: 2 },
-  { name: "GitHub", img: "/git.png", category: "DevOps", ring: 2 },
+  { name: "JavaScript", img: "/icons/javascript.webp", category: "Language", ring: 0 },
+  { name: "TypeScript", img: "/icons/typescript.webp", category: "Language", ring: 0 },
+  { name: "React JS", img: "/icons/react.webp", category: "Frontend", ring: 0 },
+  { name: "Next JS", img: "/icons/nextjs.webp", category: "Frontend", ring: 1, solid: true }, // light-grey PNG → render black
+  { name: "React Native", img: "/icons/react.webp", category: "Mobile", ring: 1 },
+  { name: "Tailwind CSS", img: "/icons/tailwind.webp", category: "Styling", ring: 1 },
+  { name: "Node JS", img: "/icons/nodejs.webp", category: "Backend", ring: 1 },
+  { name: "MongoDB", img: "/icons/mongodb.webp", category: "Database", ring: 2 },
+  { name: "AWS", img: "/icons/aws.webp", category: "Cloud", ring: 2 },
+  { name: "Docker", img: "/icons/docker.webp", category: "DevOps", ring: 2 },
+  { name: "Firebase", img: "/icons/firebase.webp", category: "Backend", ring: 2 },
+  { name: "GitHub", img: "/icons/git.webp", category: "DevOps", ring: 2 },
 ]
 
 const filters = [
@@ -138,10 +138,10 @@ function SolarSystem({ isActive, focus, setFocus }) {
                         animate={{
                           scale: focused ? 1.3 : active ? 1 : 0.72,
                           opacity: active ? 1 : 0.3,
-                          filter: active ? "grayscale(0)" : "grayscale(1)",
                         }}
                         transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                        className={`group relative w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-white border flex items-center justify-center shadow-lg transition-colors ${
+                        // grayscale only on dimmed icons (a filter on every spinning icon costs repaints)
+                        className={`group relative w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-white border flex items-center justify-center shadow-lg transition-[color,border-color,filter] duration-300 ${active ? "" : "grayscale"} ${
                           focused ? "border-primary shadow-primary/40" : "border-zinc-200 shadow-zinc-900/10"
                         }`}
                       >

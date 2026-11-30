@@ -5,11 +5,11 @@ import { AnimatePresence, motion } from "framer-motion"
 
 // Tech icons moulded like gummy clay, one after another
 const SKILLS = [
-  { name: "React", img: "/react.png", color: "#4fd1e8" },
-  { name: "Firebase", img: "/firebase.png", color: "#ffb320" },
-  { name: "Docker", img: "/docker.png", color: "#1d91e6" },
-  { name: "Tailwind CSS", img: "/tailwind.png", color: "#38bdf8" },
-  { name: "AWS", img: "/aws.png", color: "#ff9900" },
+  { name: "React", img: "/icons/react.webp", color: "#4fd1e8" },
+  { name: "Firebase", img: "/icons/firebase.webp", color: "#ffb320" },
+  { name: "Docker", img: "/icons/docker.webp", color: "#1d91e6" },
+  { name: "Tailwind CSS", img: "/icons/tailwind.webp", color: "#38bdf8" },
+  { name: "AWS", img: "/icons/aws.webp", color: "#ff9900" },
 ]
 
 const CYCLE = 1500 // ms per icon (blobs merge → icon pops out → melts)

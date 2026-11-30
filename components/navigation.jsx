@@ -1,28 +1,41 @@
 "use client"
 
+// Top app bar: a glass bar with icon buttons — two section icons on each side and the "Hire me"
+// button in the middle (an icon on phones, uppercase text on bigger screens). On phones the bar
+// spans the screen; on bigger screens it fits snugly around its buttons. Every icon (Phosphor, filled) sits on the same soft glass
+// pill; the active section also gets a thin brown → red line at the bottom that slides between
+// icons. Hover (or focus) shows a small label under an icon.
+
 import { useEffect, useRef, useState } from "react"
-import { AnimatePresence, motion } from "framer-motion"
-import { Menu, X, ArrowUpRight } from "lucide-react"
+import { motion } from "framer-motion"
+import { PiHouseFill, PiCodeBlockFill, PiFoldersFill, PiBriefcaseFill, PiHandshakeFill } from "react-icons/pi"
 import { EASE } from "./motion"
 import NavJelly from "./nav-jelly"
 
-const navLinks = [
-  { href: "#home", label: "Home" },
-  { href: "#skills", label: "Skills" },
-  { href: "#projects", label: "Projects" },
-  { href: "#experience", label: "Experience" },
-  { href: "#contact", label: "Contact" },
+const leftLinks = [
+  { href: "#home", label: "Home", icon: PiHouseFill },
+  { href: "#skills", label: "Skills", icon: PiCodeBlockFill },
 ]
+const rightLinks = [
+  { href: "#projects", label: "Projects", icon: PiFoldersFill },
+  { href: "#experience", label: "Experience", icon: PiBriefcaseFill },
+]
+const SECTIONS = ["home", "skills", "projects", "experience", "contact"]
+
+function Label({ children }) {
+  return (
+    <span className="pointer-events-none absolute left-1/2 top-full mt-2.5 -translate-x-1/2 whitespace-nowrap rounded-md bg-[#0b0b0d]/90 border border-white/10 px-2 py-1 text-[11px] font-medium tracking-[0.03em] text-zinc-200 opacity-0 translate-y-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0">
+      {children}
+    </span>
+  )
+}
 
 export default function Navigation() {
   const [hidden, setHidden] = useState(false)
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [active, setActive] = useState("#home")
   const lastY = useRef(0)
 
   useEffect(() => {
-    const ids = navLinks.map((l) => l.href.slice(1))
-
     const handleScroll = () => {
       const y = window.scrollY
       // Hide while scrolling down, reveal when scrolling up
@@ -32,7 +45,7 @@ export default function Navigation() {
 
       const probe = y + window.innerHeight * 0.35
       let current = "#home"
-      for (const id of ids) {
+      for (const id of SECTIONS) {
         const el = document.getElementById(id)
         if (el && el.offsetTop <= probe) current = `#${id}`
       }
@@ -46,7 +59,6 @@ export default function Navigation() {
 
   const handleNav = (href) => {
     setActive(href)
-    setIsMobileMenuOpen(false)
     const el = document.querySelector(href)
     if (!el) return
     if (window.__lenis) {
@@ -56,119 +68,59 @@ export default function Navigation() {
     }
   }
 
-  // The navbar is always glassy; it only drips while the hero is in view
-  const dripping = active === "#home" && !isMobileMenuOpen
+  const link = ({ href, label, icon: Icon }) => {
+    const on = active === href
+    return (
+      <button
+        key={href}
+        onClick={() => handleNav(href)}
+        aria-label={label}
+        aria-current={on ? "true" : undefined}
+        className="group relative z-10 w-11 h-9 sm:w-14 sm:h-11 rounded-xl flex items-center justify-center text-white"
+      >
+        {/* every icon sits on the same soft glass pill */}
+        <span className="absolute inset-0 rounded-xl bg-gradient-to-b from-white/[0.10] to-white/[0.03] ring-1 ring-inset ring-white/[0.12] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_6px_16px_-8px_rgba(227,32,79,0.55)] transition-colors duration-300 group-hover:from-white/[0.14]" />
+        {/* active: a thin brown → red glowing line at the bottom that slides between icons */}
+        {on && (
+          <motion.span
+            layoutId="nav-line"
+            className="absolute left-1/2 -translate-x-1/2 bottom-0 w-4 h-[2px] rounded-full bg-gradient-to-r from-[#c47f45] via-[#e3204f] to-[#c47f45] shadow-[0_0_8px_rgba(227,32,79,0.8)]"
+            transition={{ type: "spring", stiffness: 380, damping: 32 }}
+          />
+        )}
+        <Icon className="relative z-10 w-[20px] h-[20px] sm:w-[22px] sm:h-[22px] transition-transform duration-300 group-hover:-translate-y-px" />
+        <Label>{label}</Label>
+      </button>
+    )
+  }
 
   return (
     <motion.header
       initial={{ y: -100, opacity: 0 }}
-      animate={{ y: hidden && !isMobileMenuOpen ? -110 : 0, opacity: 1 }}
+      animate={{ y: hidden ? -110 : 0, opacity: 1 }}
       transition={{ duration: 0.6, ease: EASE }}
-      className="fixed top-4 sm:top-6 inset-x-0 z-50 px-4 sm:px-6"
+      className="fixed top-3 sm:top-5 inset-x-0 z-50 px-4 sm:px-6"
     >
-      <nav
-        className={`relative mx-auto max-w-4xl rounded-full pl-6 pr-2.5 py-3 flex items-center justify-between gap-2 transition-colors duration-500 ${
-          "border border-transparent"
-        }`}
-      >
-        <NavJelly drips={dripping} />
+      <nav aria-label="Main" className="relative mx-auto max-w-[680px] rounded-[16px] sm:rounded-[18px] px-2 py-2 grid grid-cols-5 place-items-center sm:flex sm:w-max sm:items-center sm:gap-4 sm:px-4">
+        {/* glass backing; it only drips while the hero is in view */}
+        <NavJelly drips={active === "#home"} />
 
-        {/* Text logo */}
-        <button onClick={() => handleNav("#home")} aria-label="Humaira — back to top" className="relative z-10 group flex items-baseline gap-1 leading-none">
-          <span className={`text-lg font-bold tracking-tight transition-colors text-white`}>humaira</span>
-          <span className="w-1.5 h-1.5 rounded-full bg-rose self-center" />
+        {leftLinks.map(link)}
+
+        {/* Hire me: icon button in the centre */}
+        <button
+          onClick={() => handleNav("#contact")}
+          aria-label="Hire me"
+          aria-current={active === "#contact" ? "true" : undefined}
+          className="group relative z-10 btn btn-primary p-0 w-10 h-9 sm:w-auto sm:h-11 sm:px-6 rounded-xl"
+        >
+          {/* icon on phones, uppercase text on bigger screens */}
+          <PiHandshakeFill className="w-5 h-5 sm:hidden" />
+          <span className="hidden sm:inline text-[12.5px] font-semibold uppercase tracking-[0.14em]">Hire me</span>
         </button>
 
-        {/* Desktop links */}
-        <ul className="relative z-10 hidden md:flex items-center gap-1">
-          {navLinks.map(({ href, label }) => (
-            <li key={href}>
-              <button
-                onClick={() => handleNav(href)}
-                className={`relative px-4 py-2 rounded-full text-sm font-medium transition-colors duration-300 ${
-                  active === href ? "text-white" : "text-zinc-200 hover:text-white"
-                }`}
-              >
-                {active === href && (
-                  <motion.span
-                    layoutId="nav-pill"
-                    className="absolute inset-0 rounded-full bg-primary"
-                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                  />
-                )}
-                <span className="relative z-10">{label}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-
-        <div className="relative z-10 flex items-center gap-2">
-          <button onClick={() => handleNav("#contact")} className="hidden sm:inline-flex btn btn-primary btn-sm group">
-            Hire Me
-            <ArrowUpRight size={15} className="transition-transform duration-300 group-hover:rotate-45" />
-          </button>
-          <button
-            onClick={() => setIsMobileMenuOpen((o) => !o)}
-            aria-label="Toggle menu"
-            aria-expanded={isMobileMenuOpen}
-            className="md:hidden w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center"
-          >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={isMobileMenuOpen ? "x" : "menu"}
-                initial={{ rotate: -90, opacity: 0 }}
-                animate={{ rotate: 0, opacity: 1 }}
-                exit={{ rotate: 90, opacity: 0 }}
-                transition={{ duration: 0.2 }}
-              >
-                {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
-              </motion.span>
-            </AnimatePresence>
-          </button>
-        </div>
+        {rightLinks.map(link)}
       </nav>
-
-      {/* Mobile menu */}
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -16, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -16, scale: 0.97 }}
-            transition={{ duration: 0.35, ease: EASE }}
-            className="md:hidden relative mx-auto max-w-4xl mt-3 rounded-[2rem] bg-[#0b0b0d]/60 backdrop-blur-xl border border-white/30 shadow-[0_18px_40px_-10px_rgba(0,0,0,0.6)] p-3 origin-top overflow-hidden"
-          >
-            {/* same glass bubble as the bar: soft sheen + inner glow */}
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-0 rounded-[2rem]"
-              style={{
-                background: "linear-gradient(180deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 40%)",
-                boxShadow: "inset 0 1px 1px rgba(255,255,255,0.35), inset 0 -10px 20px rgba(255,255,255,0.04)",
-              }}
-            />
-            {navLinks.map(({ href, label }, i) => (
-              <motion.button
-                key={href}
-                initial={{ opacity: 0, x: -12 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.05 * i, duration: 0.3 }}
-                onClick={() => handleNav(href)}
-                className={`relative w-full text-left px-5 py-3 rounded-full text-base font-medium transition-colors ${
-                  active === href ? "bg-primary text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.3)]" : "text-zinc-200 hover:bg-white/10"
-                }`}
-              >
-                {label}
-              </motion.button>
-            ))}
-            <div className="relative mt-2 pt-3 border-t border-white/15">
-              <button onClick={() => handleNav("#contact")} className="btn btn-primary btn-sm w-full">
-                Hire Me
-              </button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </motion.header>
   )
 }

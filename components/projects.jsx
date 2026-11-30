@@ -4,9 +4,12 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import {
   AnimatePresence,
+  animate,
   motion,
+  useMotionTemplate,
   useMotionValue,
   useMotionValueEvent,
+  useInView,
   useScroll,
   useSpring,
   useTransform,
@@ -33,39 +36,43 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
 /*                         Desktop: pinned "showcase room"                     */
 /* -------------------------------------------------------------------------- */
 
-function Story({ project, index, onOpen, onImage }) {
+// bright text with a dark shadow, so it reads on the red room
+const TEXT_SHADOW = { textShadow: "0 1px 2px rgba(0,0,0,0.9), 0 2px 12px rgba(0,0,0,0.55)" }
+
+/** The project's text (category, name, details, techs, buttons) for the details box. */
+function Story({ project, index, onOpen, onImage, delay = 0 }) {
   const { name, sub } = splitTitle(project.title)
   return (
     <motion.div
-      key={project.title}
       initial="hidden"
       animate="show"
       exit="exit"
+      style={TEXT_SHADOW}
       variants={{
         hidden: {},
-        show: { transition: { staggerChildren: 0.06 } },
-        exit: { transition: { staggerChildren: 0.03, staggerDirection: -1 } },
+        show: { transition: { staggerChildren: 0.07, delayChildren: delay } },
+        exit: { transition: { staggerChildren: 0.02, staggerDirection: -1 } },
       }}
     >
       {[
-        <p key="cat" className="text-xs uppercase tracking-[0.3em] text-primary-soft mb-4">
+        <p key="cat" className="text-[11px] uppercase tracking-[0.3em] text-[#f0b98a] mb-3">
           {project.category}
         </p>,
-        <h3 key="name" className="text-5xl lg:text-7xl font-bold tracking-tight leading-[0.95] mb-2">
+        <h3 key="name" className="text-4xl lg:text-5xl xl:text-6xl font-bold tracking-tight leading-[0.95] mb-2 text-white">
           {name}
-          <span className="text-primary-soft">.</span>
+          <span className="text-[#ff5a78]">.</span>
         </h3>,
         sub && (
-          <p key="sub" className="font-medium text-2xl lg:text-3xl text-zinc-300 mb-6">
+          <p key="sub" className="font-medium text-lg lg:text-2xl text-zinc-100 mb-4">
             {sub}
           </p>
         ),
-        <p key="desc" className="text-zinc-400 leading-relaxed line-clamp-4 max-w-md mb-6">
+        <p key="desc" className="text-zinc-200 text-sm lg:text-[15px] leading-relaxed line-clamp-4 mb-5">
           {project.description}
         </p>,
-        <div key="tech" className="flex flex-wrap gap-2 mb-9 max-w-md">
+        <div key="tech" className="flex flex-wrap gap-2 mb-7">
           {project.technologies.map((t) => (
-            <span key={t} className="px-3 py-1 rounded-full border border-white/15 text-xs text-zinc-300">
+            <span key={t} className="px-3 py-1 rounded-full bg-black/35 border border-white/25 text-xs text-white">
               {t}
             </span>
           ))}
@@ -91,15 +98,142 @@ function Story({ project, index, onOpen, onImage }) {
           <motion.div
             key={node.key}
             variants={{
-              hidden: { opacity: 0, y: 28 },
-              show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } },
-              exit: { opacity: 0, y: -18, transition: { duration: 0.25 } },
+              hidden: { opacity: 0, y: 22 },
+              show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
+              exit: { opacity: 0, y: -12, transition: { duration: 0.2 } },
             }}
           >
             {node}
           </motion.div>
         ))}
     </motion.div>
+  )
+}
+
+const BROWN = "linear-gradient(180deg, #5a331d 0%, #4a2914 55%, #3a200f 100%)"
+
+/**
+ * Section colour: the whole section (skewed top edge included) is brown until you reach it; then
+ * a black circle spreads from the middle of the screen over the whole section, with a soft
+ * lighter ring riding just ahead of its edge. Scroll away and it shrinks back to brown.
+ * Sits at z -1 inside the section, so it's above the brown but under the edge line and content.
+ */
+function SectionColor() {
+  const ref = useRef(null)
+  const r = useMotionValue(0)
+  const cx = useMotionValue(0)
+  const cy = useMotionValue(0)
+  const ring = useTransform(r, (v) => v + 36)
+  const clip = useMotionTemplate`circle(${r}px at ${cx}px ${cy}px)`
+  const clipRing = useMotionTemplate`circle(${ring}px at ${cx}px ${cy}px)`
+  // once the circle has covered the screen, a plain black layer replaces it (much cheaper than a
+  // giant clip-path while you scroll through the tall section)
+  const [full, setFull] = useState(false)
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    let anim
+    let dark = false
+    const centre = () => {
+      const b = el.getBoundingClientRect()
+      cx.set(window.innerWidth / 2 - b.left)
+      cy.set(window.innerHeight / 2 - b.top)
+    }
+    const reach = () => Math.hypot(window.innerWidth, window.innerHeight) * 0.6
+    // "reached": the section spans the middle of the screen
+    const io = new IntersectionObserver(
+      (entries) => {
+        const e = entries[entries.length - 1] // latest state only
+        if (e.isIntersecting === dark) return
+        dark = e.isIntersecting
+        anim?.stop()
+        centre()
+        if (reduce) {
+          r.set(dark ? reach() : 0)
+          return setFull(dark)
+        }
+        if (dark) {
+          anim = animate(r, reach(), { duration: 1.1, ease: [0.65, 0, 0.35, 1] })
+          anim.then(() => dark && setFull(true)) // then cover the whole (tall) section
+        } else {
+          setFull(false)
+          r.set(Math.min(r.get(), reach()))
+          anim = animate(r, 0, { duration: 0.8, ease: [0.65, 0, 0.35, 1] })
+        }
+      },
+      { rootMargin: "-45% 0px -45% 0px" }
+    )
+    io.observe(el)
+    return () => {
+      io.disconnect()
+      anim?.stop()
+    }
+  }, [r, cx, cy])
+
+  return (
+    <div ref={ref} aria-hidden className="absolute inset-0 z-[-1] pointer-events-none">
+      {full ? (
+        <div className="absolute inset-0 bg-[#060607]" />
+      ) : (
+        <>
+          <motion.div className="absolute inset-0 bg-[#1a1210]" style={{ clipPath: clipRing }} />
+          <motion.div className="absolute inset-0 bg-[#060607]" style={{ clipPath: clip }} />
+        </>
+      )}
+    </div>
+  )
+}
+
+/**
+ * A screenshot inside a device frame, sized to fit its box without cropping:
+ *  - "desktop": a monitor (dark bezel, camera dot, chin) on a small stand
+ *  - "mobile":  a phone (rounded bezel, dynamic-island notch, side button)
+ * The frame takes the screenshot's own shape (read when the image loads) and uses container
+ * units (cqw/cqh) to "contain" it inside the parent.
+ */
+const deviceOf = (p) => p.device || (p.kind === "web" ? "desktop" : "mobile")
+
+function DeviceFrame({ src, alt = "", device = "desktop" }) {
+  const imgRef = useRef(null)
+  const [ratio, setRatio] = useState(device === "desktop" ? 16 / 9 : 0.46)
+  const read = () => {
+    const im = imgRef.current
+    if (im?.naturalWidth) setRatio(im.naturalWidth / im.naturalHeight)
+  }
+  useEffect(read, [src])
+
+  if (device === "mobile") {
+    // bezel 4px on every side
+    return (
+      <div className="w-full h-full flex items-center justify-center" style={{ containerType: "size" }}>
+        <div
+          className="relative rounded-[1.6rem] bg-[#0c0c0e] p-[4px] ring-1 ring-white/20 shadow-[0_30px_50px_-15px_rgba(0,0,0,0.75)]"
+          style={{ width: `min(100cqw, calc((100cqh - 8px) * ${ratio} + 8px))` }}
+        >
+          <img ref={imgRef} src={src} alt={alt} onLoad={read} draggable={false} className="block w-full h-auto rounded-[1.3rem] select-none" />
+          <span aria-hidden className="absolute top-[9px] left-1/2 -translate-x-1/2 w-[30%] h-[12px] rounded-full bg-black" />
+          <span aria-hidden className="absolute -right-[3px] top-[22%] w-[3px] h-[11%] rounded-r bg-[#2a2a2e]" />
+          <span aria-hidden className="absolute -left-[3px] top-[18%] w-[3px] h-[7%] rounded-l bg-[#2a2a2e]" />
+        </div>
+      </div>
+    )
+  }
+
+  // monitor: 6px bezel, 18px chin, 22px stand  →  46px of frame around the screen's height
+  return (
+    <div className="w-full h-full flex items-center justify-center" style={{ containerType: "size" }}>
+      <div className="flex flex-col items-center" style={{ width: `min(100cqw, calc((100cqh - 46px) * ${ratio} + 12px))` }}>
+        <div className="relative w-full rounded-[12px] bg-[#0c0c0e] pt-[6px] px-[6px] pb-[18px] ring-1 ring-white/15 shadow-[0_30px_50px_-18px_rgba(0,0,0,0.8)]">
+          <span aria-hidden className="absolute top-[2px] left-1/2 -translate-x-1/2 w-[3px] h-[3px] rounded-full bg-white/25" />
+          <img ref={imgRef} src={src} alt={alt} onLoad={read} draggable={false} className="block w-full h-auto rounded-[4px] select-none" />
+          <span aria-hidden className="absolute bottom-[6px] left-1/2 -translate-x-1/2 w-[6px] h-[6px] rounded-full bg-white/15" />
+        </div>
+        <span aria-hidden className="block w-[14%] h-[16px] bg-gradient-to-b from-[#1a1a1d] to-[#2c2c31]" />
+        <span aria-hidden className="block w-[32%] h-[6px] rounded-full bg-gradient-to-b from-[#3a3a40] to-[#1f1f23]" />
+      </div>
+    </div>
   )
 }
 
@@ -130,37 +264,20 @@ function ProjectCard({ project, onClick }) {
   return (
     <div style={{ perspective: 1400 }} onPointerMove={onMove} onPointerLeave={onLeave}>
       <motion.div onClick={onClick} style={{ rotateX, rotateY }} className="relative aspect-[16/11] cursor-zoom-in">
-        <motion.div
-          animate={{ y: [0, -8, 0] }}
-          transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-          className="w-full h-full"
-        >
+        <div className="w-full h-full float-y">
           {project.kind === "mobile" ? (
-            <div className="w-full h-full flex items-center justify-center gap-[4%]">
+            <div className="w-full h-full flex items-center justify-center gap-[3%]">
               {imagesOf(project)
                 .slice(0, 3)
                 .map((src, i) => (
-                  <img
-                    key={src}
-                    src={src}
-                    alt={i === 1 ? `${project.title} screenshot` : ""}
-                    draggable={false}
-                    className={`h-[86%] w-auto min-w-0 max-w-[31%] object-contain rounded-[1.4rem] select-none ring-1 ring-white/10 shadow-[0_30px_50px_-15px_rgba(0,0,0,0.7)] ${
-                      i === 1 ? "h-[96%] z-10" : "opacity-90"
-                    }`}
-                  />
+                  <div key={src} className={`relative w-[30%] ${i === 1 ? "h-[98%] z-10" : "h-[86%] opacity-90"}`}>
+                    <DeviceFrame src={src} alt={i === 1 ? `${project.title} screenshot` : ""} device="mobile" />
+                  </div>
                 ))}
             </div>
           ) : project.kind === "web" ? (
-            // whole screenshot at its own shape (never cropped), centred in the card area
-            <div className="w-full h-full flex items-center justify-center">
-              <img
-                src={project.image}
-                alt={`${project.title} screenshot`}
-                draggable={false}
-                className="block max-w-full max-h-full w-auto h-auto rounded-2xl select-none ring-1 ring-white/10 shadow-[0_40px_60px_-20px_rgba(0,0,0,0.7)]"
-              />
-            </div>
+            // whole screenshot inside a desktop monitor frame (never cropped)
+            <DeviceFrame src={project.image} alt={`${project.title} screenshot`} device="desktop" />
           ) : (
             <img
               src={project.image}
@@ -169,7 +286,7 @@ function ProjectCard({ project, onClick }) {
               className="w-full h-full object-contain select-none drop-shadow-[0_40px_40px_rgba(0,0,0,0.5)]"
             />
           )}
-        </motion.div>
+        </div>
       </motion.div>
     </div>
   )
@@ -177,7 +294,10 @@ function ProjectCard({ project, onClick }) {
 
 function ShowcaseRoom({ onOpen, onImage }) {
   const pinRef = useRef(null)
+  const roomRef = useRef(null)
   const [current, setCurrent] = useState(0)
+  // the intro (image big → aside, Z line, box) plays when the room comes into view
+  const inView = useInView(roomRef, { amount: 0.6 })
 
 
   // Inside: progress through the projects
@@ -201,6 +321,7 @@ function ShowcaseRoom({ onOpen, onImage }) {
   return (
     <div ref={pinRef} className="relative" style={{ height: `${N * 100 + 40}svh` }}>
       <motion.div
+        ref={roomRef}
         className="sticky top-0 h-[100svh] overflow-hidden text-white"
       >
         <FlowLines tone="dark" strength={0.8} />
@@ -226,37 +347,44 @@ function ShowcaseRoom({ onOpen, onImage }) {
           </motion.div>
         </AnimatePresence>
 
-        <div className="relative h-full mx-auto max-w-[1600px] pl-14 pr-52 grid grid-cols-[0.85fr_1.15fr] gap-14 items-center">
-          {/* Story */}
-          <div>
-            <div className="flex items-center gap-4 mb-10 font-mono text-sm text-zinc-500">
-              <span className="text-white text-lg">{pad(current + 1)}</span>
-              <span className="relative w-24 h-px bg-white/15 overflow-hidden">
-                <motion.span style={{ scaleX: bar }} className="absolute inset-0 bg-white origin-left" />
-              </span>
-              <span>{pad(N)}</span>
-            </div>
-            <AnimatePresence mode="wait">
-              <Story key={project.title} project={project} index={current} onOpen={onOpen} onImage={onImage} />
-            </AnimatePresence>
-          </div>
+        {/* counter */}
+        <div className="absolute top-24 left-14 z-10 flex items-center gap-4 font-mono text-sm text-white/70" style={TEXT_SHADOW}>
+          <span className="text-white text-lg">{pad(current + 1)}</span>
+          <span className="relative w-24 h-px bg-white/25 overflow-hidden">
+            <motion.span style={{ scaleX: bar }} className="absolute inset-0 bg-white origin-left" />
+          </span>
+          <span>{pad(N)}</span>
+        </div>
 
-          {/* Visual: the current project's card, with the next ones stacked behind */}
-          <div className="relative">
-            <AnimatePresence mode="popLayout" initial={false}>
+        {/* Stage: image (left) and details box (right).
+            Each project: the image appears big in the middle, then glides left and shrinks; then
+            the details box fades in. */}
+        <div className="absolute inset-y-0 left-14 right-52">
+          <AnimatePresence mode="wait">
+            {inView && (
+            <motion.div key={project.title} className="absolute inset-0" exit={{ opacity: 0, transition: { duration: 0.3 } }}>
+              {/* image: starts centred & big, moves aside & shrinks */}
               <motion.div
-                key={project.title}
-                initial={{ opacity: 0, y: 140, rotateX: 28, scale: 0.9 }}
-                animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -80, rotateX: -18, scale: 0.94 }}
-                transition={{ duration: 0.85, ease: EASE }}
-                style={{ transformPerspective: 1400 }}
-                className="relative"
+                className="absolute left-0 top-1/2 -translate-y-1/2 w-[44%] z-[2]"
+                initial={{ opacity: 0, x: "63.6%", scale: 1.15 }}
+                animate={{ opacity: [0, 1, 1], x: ["63.6%", "63.6%", "0%"], scale: [1.15, 1.3, 1] }}
+                transition={{ duration: 1.9, times: [0, 0.38, 1], ease: EASE }}
               >
                 <ProjectCard project={project} onClick={(e) => onOpen(current, { x: e.clientX, y: e.clientY })} />
               </motion.div>
-            </AnimatePresence>
-          </div>
+
+              {/* details box */}
+              <motion.div
+                className="detail-box absolute right-0 top-1/2 -translate-y-1/2 w-[44%] rounded-2xl p-7 xl:p-9 z-[2]"
+                initial={{ opacity: 0, x: 30 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 2.45, duration: 0.6, ease: EASE }}
+              >
+                <Story project={project} index={current} onOpen={onOpen} onImage={onImage} delay={2.55} />
+              </motion.div>
+            </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         {/* Side index */}
@@ -271,7 +399,7 @@ function ShowcaseRoom({ onOpen, onImage }) {
             >
               <span
                 className={`text-xs transition-all duration-300 ${
-                  i === current ? "text-white opacity-100" : "text-zinc-500 opacity-0 group-hover:opacity-100"
+                  i === current ? "text-white opacity-100" : "text-white/70 opacity-0 group-hover:opacity-100"
                 }`}
               >
                 {splitTitle(p.title).name}
@@ -327,16 +455,17 @@ function MobileList({ onOpen, onImage }) {
                   animate={{ opacity: active ? 1 : 0.25, scale: active ? 1 : 0.92 }}
                   transition={{ duration: 0.6, ease: EASE }}
                 >
-                  <p className="font-mono text-sm text-zinc-500 mb-2">
+                  <p className="font-mono text-sm text-white/70 mb-2">
                     {pad(i + 1)} / {pad(N)}
                   </p>
                   <div className="pt-3 pb-1">
                     <ProjectCard project={project} onClick={(e) => onOpen(i, { x: e.clientX, y: e.clientY })} />
                   </div>
-                  <p className="mt-4 text-[11px] uppercase tracking-[0.25em] text-primary-soft">{project.category}</p>
-                  <h3 className="mt-2 text-3xl font-bold tracking-tight">{name}</h3>
-                  {sub && <p className="font-medium text-lg text-zinc-300">{sub}</p>}
-                  <p className="mt-3 text-sm text-zinc-400 leading-relaxed line-clamp-3">{project.description}</p>
+                  <div className="detail-box relative mt-4 rounded-2xl p-4" style={TEXT_SHADOW}>
+                  <p className="text-[11px] uppercase tracking-[0.25em] text-[#f0b98a]">{project.category}</p>
+                  <h3 className="mt-2 text-3xl font-bold tracking-tight text-white">{name}</h3>
+                  {sub && <p className="font-medium text-lg text-zinc-100">{sub}</p>}
+                  <p className="mt-3 text-sm text-zinc-200 leading-relaxed line-clamp-3">{project.description}</p>
                   <div className="mt-5 flex flex-wrap gap-3">
                     <button onClick={(e) => onOpen(i, { x: e.clientX, y: e.clientY })} className="btn btn-primary btn-sm">
                       Case study <ArrowUpRight size={15} />
@@ -344,6 +473,7 @@ function MobileList({ onOpen, onImage }) {
                     <button onClick={() => onImage(project, 0)} className="btn btn-outline-light btn-sm">
                       <ImageIcon size={14} /> Images
                     </button>
+                  </div>
                   </div>
                 </motion.div>
               </article>
@@ -359,11 +489,11 @@ function MobileList({ onOpen, onImage }) {
                 key={p.title}
                 onClick={() => jumpTo(i)}
                 aria-label={`Go to project ${i + 1}`}
-                className={`h-1.5 rounded-full transition-all duration-300 ${i === current ? "w-6 bg-primary-soft" : "w-1.5 bg-white/30"}`}
+                className={`h-1.5 rounded-full transition-all duration-300 ${i === current ? "w-6 bg-white" : "w-1.5 bg-white/40"}`}
               />
             ))}
           </div>
-          <span className="text-xs uppercase tracking-[0.2em] text-zinc-500">Scroll ↓</span>
+          <span className="text-xs uppercase tracking-[0.2em] text-white/70">Scroll ↓</span>
         </div>
       </div>
     </div>
@@ -583,18 +713,18 @@ function ProjectDetail({ index, origin, onClose, onNav, onImage, lightboxOpen })
                 aria-label="Open image full screen"
                 className="group relative block w-full aspect-[4/3] cursor-zoom-in"
               >
-                <AnimatePresence mode="wait">
-                  <motion.img
-                    key={images[shot]}
-                    src={images[shot]}
-                    alt={`${name} screenshot ${shot + 1}`}
-                    initial={{ opacity: 0, scale: 1.08 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.96 }}
-                    transition={{ duration: 0.5, ease: EASE }}
-                    className="absolute inset-0 w-full h-full object-contain object-top rounded-2xl drop-shadow-[0_30px_40px_rgba(0,0,0,0.55)]"
-                  />
-                </AnimatePresence>
+                {/* every screenshot is mounted (so it's already loaded) and they cross-fade;
+                    switching never shows an empty frame */}
+                <span className="absolute inset-0">
+                  {images.map((src, k) => (
+                    <span
+                      key={src}
+                      className={`absolute inset-0 transition-opacity duration-300 ease-out ${k === shot ? "opacity-100" : "opacity-0"}`}
+                    >
+                      <DeviceFrame src={src} alt={k === shot ? `${name} screenshot ${shot + 1}` : ""} device={deviceOf(project)} />
+                    </span>
+                  ))}
+                </span>
                 <span className="absolute bottom-4 right-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-zinc-900 text-white text-xs font-semibold opacity-80 group-hover:opacity-100 group-hover:bg-white hover:text-zinc-900 transition-all">
                   <ZoomIn size={14} /> Click to expand
                 </span>
@@ -635,6 +765,14 @@ function Lightbox({ project, index, onClose, onIndex }) {
   const [origin, setOrigin] = useState("50% 50%")
 
   useEffect(() => setZoom(false), [index])
+
+  // preload every screenshot so stepping through them never flashes empty
+  useEffect(() => {
+    images.forEach((u) => {
+      const im = new Image()
+      im.src = u
+    })
+  }, [images])
 
   useEffect(() => {
     const onKey = (e) => {
@@ -690,15 +828,15 @@ function Lightbox({ project, index, onClose, onIndex }) {
       </div>
 
       <div className="relative flex-1 min-h-0 flex items-center justify-center px-4 sm:px-20 pb-4 overflow-hidden">
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="popLayout" initial={false}>
           <motion.img
             key={src}
             src={src}
             alt={`${project.title} screenshot`}
-            initial={{ opacity: 0, scale: 0.85, rotate: -2 }}
-            animate={{ opacity: 1, scale: zoom ? 2.2 : 1, rotate: 0 }}
-            exit={{ opacity: 0, scale: 0.9 }}
-            transition={{ duration: 0.5, ease: EASE }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, scale: zoom ? 2.2 : 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3, ease: EASE }}
             style={{ transformOrigin: origin }}
             onClick={(e) => {
               e.stopPropagation()
@@ -780,7 +918,8 @@ export default function Projects() {
   const setImageIndex = useCallback((index) => setLightbox((l) => l && { ...l, index }), [])
 
   return (
-    <Section id="projects" tone="dark" shape="valley">
+    <Section id="projects" tone="dark" shape="valley" style={{ background: BROWN }}>
+      <SectionColor />
       <div className="relative mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-14 mb-10">
         <Eyebrow index="02">Work</Eyebrow>
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">

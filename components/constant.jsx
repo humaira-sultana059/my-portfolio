@@ -1,5 +1,5 @@
 // Portfolio projects. Details come from the resume (Humaira_Sultana_Resume.pdf);
-// screenshots are web-sized copies in /public/projects (originals in /public/portfolio images;
+// screenshots are web-sized copies in /public/projects (
 // the Solvemeet app screens came from the Downloads folder).
 //
 // kind: "web"    → card shows the first screenshot as-is
@@ -138,7 +138,7 @@ export const projects = [
     kind: "mockup", // showcase card: the device mockup; detail page: the latest app screens (gallery)
     description:
       "A cross-platform consultancy app connecting clients with advisors. Advisors and clients each get their own authentication flow, dashboard and profile, with real-time chat, in-app audio and video calls, Stripe payments for consultations and Google sign-in. Published on the Google Play Store.",
-    image: "/portfolio/solvemeet.png",
+    image: "/projects/solvemeet-mockup.webp",
     gallery: [
       shot("solvemeet-app-appointment"),
       shot("solvemeet-app-client-profile"),

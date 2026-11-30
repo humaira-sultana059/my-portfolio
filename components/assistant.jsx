@@ -40,6 +40,28 @@ export default function Assistant() {
   const messagesRef = useRef(messages)
   messagesRef.current = messages
 
+  // Phones: keep the panel inside the part of the screen the keyboard leaves visible
+  // (window.visualViewport shrinks when the keyboard opens), so the input never hides behind it.
+  const [vv, setVv] = useState(null)
+  useEffect(() => {
+    if (!open || !window.visualViewport) return
+    const v = window.visualViewport
+    const update = () => {
+      if (window.innerWidth >= 640) return setVv(null)
+      setVv({ top: v.offsetTop, height: v.height })
+      const el = listRef.current
+      if (el) el.scrollTop = el.scrollHeight
+    }
+    update()
+    v.addEventListener("resize", update)
+    v.addEventListener("scroll", update)
+    return () => {
+      v.removeEventListener("resize", update)
+      v.removeEventListener("scroll", update)
+      setVv(null)
+    }
+  }, [open])
+
   const patchLast = (fn) =>
     setMessages((m) => {
       const copy = m.slice()
@@ -134,7 +156,10 @@ export default function Assistant() {
 
   useEffect(() => {
     if (!open) return
-    const t = setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 300)
+    // focus the input on desktop only; on phones it would pop the keyboard up straight away
+    const t = setTimeout(() => {
+      if (window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus({ preventScroll: true })
+    }, 300)
     const onKey = (e) => e.key === "Escape" && setOpen(false)
     window.addEventListener("keydown", onKey)
     return () => {
@@ -177,6 +202,7 @@ export default function Assistant() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 30, scale: 0.92 }}
           transition={{ type: "spring", stiffness: 300, damping: 28 }}
+          style={vv ? { top: vv.top + 12, bottom: "auto", height: Math.min(vv.height - 24, 620) } : undefined}
           className="fixed z-[80] inset-x-3 bottom-3 h-[min(78svh,620px)] sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[390px] origin-bottom-right flex flex-col rounded-[1.75rem] bg-[#18181b]/97 backdrop-blur-xl border border-white/10 shadow-[0_40px_90px_-20px_rgba(0,0,0,0.85)] text-white overflow-hidden"
         >
           {/* Header */}
@@ -271,7 +297,7 @@ export default function Assistant() {
                 maxLength={600}
                 placeholder="Ask about Humaira, projects, or me…"
                 aria-label="Your question"
-                className="flex-1 bg-transparent text-sm placeholder:text-zinc-500 outline-none min-w-0"
+                className="flex-1 bg-transparent text-base sm:text-sm placeholder:text-zinc-500 outline-none min-w-0"
               />
               <button
                 type="submit"
